@@ -2,7 +2,7 @@
 
 All notable changes to brainstem-nwb are documented here. The project follows semantic versioning. The mapping version, which tracks changes to what is written to NWB files, is listed separately.
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-28)
 
 ### Export format 3.0 (mapping version 1.4.0)
 
