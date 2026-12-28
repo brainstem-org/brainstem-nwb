@@ -10,7 +10,11 @@ following NWB and DANDI conventions. Each file holds what BrainSTEM knows about 
 - devices, electrode groups and optogenetic sites
 - acquisitions, behaviors, manipulations and epochs
 
+- custom fields: a record's free-form fields and the values of its extra fields
+
 Alongside the files it writes a versioned **conversion manifest** and a **validation report**.
+
+It reads BrainSTEM export formats **3.x** (what BrainSTEM writes now) and **2.x** (older downloads).
 
 This release exports **metadata only**. Measured data (recordings, video, imaging) is not converted
 yet; the files describe it and point to it. Raw-data conversion with

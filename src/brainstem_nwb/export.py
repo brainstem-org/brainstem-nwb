@@ -18,11 +18,9 @@ from pathlib import Path
 from typing import Any, Literal
 
 from ._version import (
-    KNOWN_EXPORT_MINOR,
     MANIFEST_SCHEMA_VERSION,
     MAPPING_VERSION,
     SUPPORTED_DATA_MODELS,
-    SUPPORTED_EXPORT_MAJOR,
     __version__,
 )
 from .config import ExportOptions, build_options
@@ -46,12 +44,13 @@ from .manifest.models import (
     UnitOutput,
 )
 from .manifest.warnings import make_warning
+from .mapping import describe
 from .mapping.pipeline import map_unit
-from .normalize.kv import key_values, repository_links
+from .normalize.kv import repository_links
 from .normalize.text import html_to_text
 from .normalize.timeutil import parse_datetime
 from .normalize.units import ExportUnit, not_performed_sessions, plan_units
-from .retrieval.loader import ProjectExport, is_newer_minor, load_export
+from .retrieval.loader import ProjectExport, is_newer_minor, known_format, load_export
 from .store.graph import Record, RecordStore
 from .store.inventory import Inventory, get_inventory
 from .validation import ValidationReport, render_text, tool_versions, validate_file
@@ -275,7 +274,7 @@ def _plan(
     if is_newer_minor(export):
         manifest.warnings.append(make_warning(
             "EXPORT_MINOR_NEWER", f"export format {export.format_version} is newer than this release knows "
-            f"({SUPPORTED_EXPORT_MAJOR}.{KNOWN_EXPORT_MINOR}); unknown labels and keys are kept in the manifest"))
+            f"({known_format(export)}); unknown labels and keys are kept in the manifest"))
     for label in manifest.source.unmapped_labels:
         manifest.warnings.append(make_warning("UNKNOWN_LABEL", f"record type '{label}' is not known to this release; "
                                               "its records are kept out of the NWB files", label=label))
@@ -474,10 +473,10 @@ def _source_info(export: ProjectExport, store: RecordStore) -> SourceInfo:
 
 
 def _project_infos(store: RecordStore) -> list[ProjectInfo]:
-    return [_project_info(project) for project in sorted(store.all("stem.project"), key=lambda p: p.pk)]
+    return [_project_info(store, project) for project in sorted(store.all("stem.project"), key=lambda p: p.pk)]
 
 
-def _project_info(project: Record) -> ProjectInfo:
+def _project_info(store: RecordStore, project: Record) -> ProjectInfo:
     return ProjectInfo(
         id=project.pk,
         name=str(project.get("name") or ""),
@@ -486,7 +485,8 @@ def _project_info(project: Record) -> ProjectInfo:
         publication_ids=[str(p) for p in project.get("publications") or []],
         repository_links=[{"repository": r, "url": u}
                           for r, u in repository_links(project.get("repository_links_json"))],
-        custom_fields=[{"key": k, "value": v} for k, v in key_values(project.get("extra_content_json"))],
+        # Free-form fields as key and value; an extra field value also with its label, unit, type and definition
+        custom_fields=[field.as_dict() for field in describe.custom_fields(store, project)],
     )
 
 

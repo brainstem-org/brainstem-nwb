@@ -8,7 +8,7 @@ from brainstem_nwb.nwb.canonical import canonical_summary, provenance_from_notes
 from brainstem_nwb.nwb.writer import build_nwbfile, write_nwbfile
 from brainstem_nwb.validation import validate_file
 
-from .conftest import mapped_units
+from .conftest import mapped_units, scenario
 
 
 @pytest.fixture(scope="module")
@@ -107,6 +107,18 @@ def test_unreadable_file(tmp_path):
     bad.write_bytes(b"not hdf5")
     report = validate_file(bad)
     assert [f.code for f in report.findings] == ["UNREADABLE"] and report.findings[0].severity == "error"
+
+
+def test_names_with_a_colon_or_slash_are_written(tmp_path):
+    """hdmf refuses ':' and '/' in object names; a device named 'Ti:Sapphire' must not fail the file."""
+    from brainstem_nwb import export_project
+
+    payload = copy.deepcopy(scenario("ephys"))
+    amplifier = next(r for r in payload["records"]["modules.equipment"] if r["fields"]["name"] == "Intan amplifier")
+    amplifier["fields"]["name"] = "Ti:Sapphire amp/stage"
+    result = export_project(export=payload, output_dir=tmp_path)
+    assert result.exit_code == 0 and result.manifest.summary.failed == 0
+    assert "Ti-Sapphire amp-stage" in canonical_summary(result.files[0])["devices"]
 
 
 def test_device_models_are_written(ephys_file):

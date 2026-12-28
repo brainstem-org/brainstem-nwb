@@ -21,7 +21,7 @@ The manifest follows a versioned JSON Schema: [`schemas/manifest-1.0.0.schema.js
 | `run` | Creation time, whether the run was reproducible or a dry run, and the options (no secrets, no paths) |
 | `source` | The export: file name or host, sha256, format version, export time, scope (`project` or `session`), project and session ids, record counts, lab resources the exporting user could not read (`restricted`), record types this release does not know |
 | `data_model` | The BrainSTEM data model the export was read with: the server, its data model generation (e.g. `specimen-1`), the export format it writes, its commit when published, a sha256 of the record types, fields and vocabularies used, and the URL of BrainSTEM's terms |
-| `projects` | Each exported project's name, description, tags, publication ids, repository links, custom fields. A session export can hold several |
+| `projects` | Each exported project's name, description, tags, publication ids, repository links, custom fields (its free-form fields as `key` and `value`; the values of its extra fields also with `label`, `unit`, `value_type` and the id of their `definition`). A session export can hold several |
 | `external_refs` | Linked record types that are not in the export (e.g. brain regions), with counts |
 | `units` | One entry per NWB file (session × subject) |
 | `unit_errors` | Sessions that could not be exported, and why |

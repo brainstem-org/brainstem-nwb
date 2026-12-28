@@ -1,6 +1,6 @@
 # Supported experimental modalities
 
-This page lists, for each kind of BrainSTEM record, what a metadata-only NWB file contains in this release (0.1). Field-level detail is in the [mapping specification](mapping-spec.md), and warning codes are explained in [warnings.md](warnings.md).
+This page lists, for each kind of BrainSTEM record, what a metadata-only NWB file contains in this release (0.2). Field-level detail is in the [mapping specification](mapping-spec.md), and warning codes are explained in [warnings.md](warnings.md).
 
 None of these files contain measured data. Converting raw data with NeuroConv is planned; see [phase 4](design/phase4-raw-data.md).
 
@@ -25,8 +25,11 @@ None of these files contain measured data. Converting raw data with NeuroConv is
 | **Subjects** | `Subject`: id, species, strain, sex, date of birth, age, genotype, weight (latest weighing before the session), description | — |
 | **Devices** | `Device`s with `DeviceModel` (manufacturer from the supplier, model number from the product id) for hardware devices and probe designs | — |
 | **Epochs** | Epochs table, times relative to the session start, with BrainSTEM ids and linked records | Trials (BrainSTEM has no trial records) |
+| **Custom fields** (free-form fields, and the values of extra fields since export format 3.0) | Of the session in `notes` (*Session custom fields*) and of the subject in `Subject.description`: `key: value` for a free-form field, `Label (key): value unit` for an extra field. Of the project in the manifest. Of every record in the `ndx-brainstem` tables with `--extension brainstem` | A core NWB field for those of other records (behaviors, acquisitions, procedures, interfaces, specimens, equipment, stocks): they are kept in the manifest and named in the notes |
 
-## Older exports (format 2.0)
+## Older exports
+
+Exports in format 2.x are read like 3.0 exports. They have no extra fields, and name the free-form fields of projects, sessions, subjects and specimen sets `extra_content_json`, which is read as `free_form_fields`.
 
 Export formats 2.1 and later include the catalog records the files need. Exports in format 2.0 reference them by id only, so the files written from them lack the following. Each gap is listed in the manifest as `not_exported`.
 

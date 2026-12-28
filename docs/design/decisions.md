@@ -4,7 +4,7 @@ This page is for contributors and maintainers. It records the main design choice
 
 ### 1. The project export is the only record source
 
-**Decision.** Records come only from a BrainSTEM export (format 2.x) of a project or of one session, either fetched or downloaded.
+**Decision.** Records come only from a BrainSTEM export (format 2.x or 3.x) of a project or of one session, either fetched or downloaded.
 
 **Why.** One versioned, self-contained payload with stable identifiers makes exports reproducible and testable offline. The alternative was per-model REST calls, which would need many requests and our own relation handling.
 
@@ -13,6 +13,7 @@ This page is for contributors and maintainers. It records the main design choice
 - Format 2.1 includes the referenced catalog records: brain regions and atlases, suppliers, publications, paradigms, setup types, regulatory authorities, user names and log entries.
 - Records an export does not contain are reported as `not_exported` rather than looked up elsewhere. This covers 2.0 exports, and lab resources the exporting user cannot read, which 2.1 names in `export_info.restricted`.
 - A session export is the natural unit for one session's files, and it is what a web "Download as NWB" would use.
+- A new major format is added next to the old ones (`KNOWN_EXPORT_FORMATS`), since people keep the files they downloaded. Format 3.0 renamed one field and added extra fields; a 2.x file is read under the new field name, so there is one mapping.
 
 ### 2. One NWB file per session and subject
 

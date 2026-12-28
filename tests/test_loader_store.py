@@ -36,7 +36,7 @@ class TestLoader:
         ({"records": {}}, "not a BrainSTEM project export"),
         ({"subjects": []}, "not a BrainSTEM project export"),
         ({"export_info": {"format_version": "1.3"}, "records": {}}, "not supported"),
-        ({"export_info": {"format_version": "3.0"}, "records": {}}, "not supported"),
+        ({"export_info": {"format_version": "4.0"}, "records": {}}, "not supported"),
         ({"export_info": {}, "records": {}}, "format_version"),
         ({"export_info": {"format_version": "2.0"}, "records": {"stem.session": {}}}, "not a list"),
         ({"export_info": {"format_version": "2.0"}, "records": {"stem.session": [{"pk": 1}]}}, "malformed record"),

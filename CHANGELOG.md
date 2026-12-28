@@ -2,7 +2,30 @@
 
 All notable changes to brainstem-nwb are documented here. The project follows semantic versioning. The mapping version, which tracks changes to what is written to NWB files, is listed separately.
 
-## 0.1.1 (unreleased)
+## 0.2.0 (unreleased)
+
+### Export format 3.0 (mapping version 1.4.0)
+
+BrainSTEM now writes project and session exports in format 3.0, which 0.1.1 refuses ("export format 3.0 is not supported"). This release reads 3.0 and still reads 2.x files.
+
+- **Both formats.** Format 3.0 renamed the field `extra_content_json` of projects, sessions, subjects and specimen sets to `free_form_fields`. A 2.x file is read under the new name, so both formats give the same NWB file from the same records. A newer minor version of either major (2.3, 3.1, ...) is read with the `EXPORT_MINOR_NEWER` notice; other majors are refused, as before.
+- **Extra fields.** 3.0 adds extra fields: `stem.extrafield` holds the definitions (key, label, type, unit, limits, options), and each value is a record of its own in the table of its kind of record (`stem.sessionfieldvalue`, `stem.subjectfieldvalue`, `modules.behaviorfieldvalue` and nine more). A value is joined with its definition and written where custom fields already went:
+  - a session's values in `NWBFile.notes` (section *Session custom fields*) as `Label (key): value unit`, after its free-form fields (`key: value`);
+  - a subject's values in `Subject.description`, the same way;
+  - a project's values in the manifest's project section (`custom_fields`, with `label`, `unit`, `value_type` and `definition` next to `key` and `value`).
+- **Other kinds of record.** Values and free-form fields of behaviors, data acquisitions, procedures, specimen sets, specimens, specimen procedures, experimental interfaces, equipment and consumable stocks have no core NWB destination. They are kept in the manifest and named in each file's notes (*Kept in the conversion manifest only*, `UNMAPPED_FIELDS`), like every other field without one.
+- **`--extension brainstem`.** Two new `ndx-brainstem` tables: `extra_fields` (the definitions) and `extra_field_values` (one row per value, linked to its definition and to the row of its record). Every record's `extra_fields` column links its definitions, and `free_form_fields` holds its free-form fields. No new extension release is needed (`ndx-brainstem` 0.2.x).
+- **Left out of the NWB file, kept in the manifest:** values of a record that is itself left out (a procedure after the session, a planned procedure); a consumable stock's free-form fields; and values of extra fields in the categories *ordering* and *storage*, which are inventory management like a stock's cost and storage.
+- **New warning** `EXTRA_FIELD_DEFINITION_MISSING`: a value names a definition that is not in the export, so it is written with the definition's id, without key, label and unit.
+- **Whole numbers.** A whole number of the type Number is exported as `4.0` and written to the text as `4`, as BrainSTEM shows it. The `ndx-brainstem` tables keep the stored value.
+- **Contract fixtures.** `tests/fixtures/exports/server_contract_3_0*.json` were written by the server's own exporter (`scripts/make_contract_export.py`) and hold a value for each of the twelve kinds of record. The synthetic scenarios and the example export are now in format 3.0; `extra_fields` is a new scenario. The 2.1 and 2.2 contract files are unchanged and still tested.
+- `KNOWN_EXPORT_FORMATS` in `_version.py` lists the formats read (`{2: 2, 3: 0}`); `SUPPORTED_EXPORT_MAJOR` and `KNOWN_EXPORT_MINOR` now name the format the server writes (3.0).
+
+### Fixed
+
+- A device, device model, electrode group or stimulus site whose BrainSTEM name contains `:` (for example an equipment named "Ti:Sapphire laser") no longer fails the whole file with "name cannot contain a '/' or ':'": the colon is written as `-`, like `/` already was.
+
+## 0.1.1 (2026-11-08)
 
 ### Export format 2.2
 

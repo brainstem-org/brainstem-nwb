@@ -1,6 +1,6 @@
 {
  "export_info": {
-  "format_version": "2.1",
+  "format_version": "3.0",
   "exported_at": "2025-01-15T12:00:00.000000+00:00",
   "project_id": "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54",
   "project_ids": [
@@ -9,18 +9,23 @@
   "scope": "project",
   "session_id": null,
   "restricted": {},
-  "lab_resources": "Behavioral assays, data storages, setups, equipment, licenses, protocols, inventories and consumable stocks are included when the exporting user can read them and the project's records reference them.",
+  "lab_resources": "Behavioral assays, data storages, setups, equipment, licenses, protocols, inventories and consumable stocks are included when the exporting user can read them and the project's records reference them. Those the records reference but the user cannot read are listed in export_info.restricted by name.",
   "record_count": 16,
   "counts": {
    "dissemination.journal": 0,
    "dissemination.publication": 0,
    "modules.behavior": 0,
+   "modules.behaviorfieldvalue": 0,
    "modules.consumablestock": 0,
+   "modules.consumablestockfieldvalue": 0,
    "modules.dataacquisition": 1,
+   "modules.dataacquisitionfieldvalue": 0,
    "modules.dataacquisitioninterface": 0,
    "modules.episodepersonnel": 0,
    "modules.equipment": 0,
+   "modules.equipmentfieldvalue": 0,
    "modules.experimentalinterface": 1,
+   "modules.experimentalinterfacefieldvalue": 0,
    "modules.manipulation": 0,
    "modules.manipulationinterface": 0,
    "modules.materialusage": 0,
@@ -28,12 +33,14 @@
    "modules.moduleslogentry": 0,
    "modules.procedure": 0,
    "modules.procedureepisode": 0,
+   "modules.procedurefieldvalue": 0,
    "modules.procedureinterface": 0,
    "modules.procedurelog": 0,
    "modules.procedurestage": 0,
    "modules.procedurestagetarget": 0,
    "modules.specimenlog": 0,
    "modules.specimenprocedure": 2,
+   "modules.specimenprocedurefieldvalue": 0,
    "modules.specimenproceduretarget": 0,
    "modules.startendmoduleslogentry": 0,
    "modules.subjectlog": 0,
@@ -53,12 +60,18 @@
    "stem.collection": 0,
    "stem.collectionsession": 0,
    "stem.epoch": 0,
+   "stem.extrafield": 0,
    "stem.project": 1,
+   "stem.projectfieldvalue": 0,
    "stem.session": 1,
    "stem.sessiondatastorage": 0,
+   "stem.sessionfieldvalue": 0,
    "stem.specimen": 2,
+   "stem.specimenfieldvalue": 0,
    "stem.specimenset": 1,
+   "stem.specimensetfieldvalue": 0,
    "stem.subject": 1,
+   "stem.subjectfieldvalue": 0,
    "taxonomies.anatomicalreference": 1,
    "taxonomies.anatomicalregion": 2,
    "taxonomies.behavioralcategory": 0,
@@ -75,7 +88,9 @@
   "dissemination.journal": [],
   "dissemination.publication": [],
   "modules.behavior": [],
+  "modules.behaviorfieldvalue": [],
   "modules.consumablestock": [],
+  "modules.consumablestockfieldvalue": [],
   "modules.dataacquisition": [
    {
     "model": "modules.dataacquisition",
@@ -83,6 +98,8 @@
     "fields": {
      "created_at": "2024-01-01T00:00:00Z",
      "equipment": [],
+     "extra_fields": [],
+     "free_form_fields": null,
      "image": "",
      "interfaces": [
       "3d6c0fab-e857-5ffd-bc92-4201719e9714"
@@ -105,9 +122,11 @@
     }
    }
   ],
+  "modules.dataacquisitionfieldvalue": [],
   "modules.dataacquisitioninterface": [],
   "modules.episodepersonnel": [],
   "modules.equipment": [],
+  "modules.equipmentfieldvalue": [],
   "modules.experimentalinterface": [
    {
     "model": "modules.experimentalinterface",
@@ -118,6 +137,8 @@
      "coordinates_schema_version": "",
      "created_at": "2024-01-01T00:00:00Z",
      "equipment": [],
+     "extra_fields": [],
+     "free_form_fields": null,
      "installed_at": null,
      "name": "Pipette 1",
      "notes": null,
@@ -136,6 +157,7 @@
     }
    }
   ],
+  "modules.experimentalinterfacefieldvalue": [],
   "modules.manipulation": [],
   "modules.manipulationinterface": [],
   "modules.materialusage": [],
@@ -143,6 +165,7 @@
   "modules.moduleslogentry": [],
   "modules.procedure": [],
   "modules.procedureepisode": [],
+  "modules.procedurefieldvalue": [],
   "modules.procedureinterface": [],
   "modules.procedurelog": [],
   "modules.procedurestage": [],
@@ -156,6 +179,8 @@
      "created_at": "2024-01-01T00:00:00Z",
      "date_time": "2024-04-15T14:00:00Z",
      "equipment": [],
+     "extra_fields": [],
+     "free_form_fields": null,
      "licenses": [],
      "notes": null,
      "protocol": null,
@@ -178,6 +203,8 @@
      "created_at": "2024-01-01T00:00:00Z",
      "date_time": "2024-04-15T08:00:00Z",
      "equipment": [],
+     "extra_fields": [],
+     "free_form_fields": null,
      "licenses": [],
      "notes": null,
      "protocol": null,
@@ -199,6 +226,7 @@
     }
    }
   ],
+  "modules.specimenprocedurefieldvalue": [],
   "modules.specimenproceduretarget": [],
   "modules.startendmoduleslogentry": [],
   "modules.subjectlog": [],
@@ -218,6 +246,7 @@
   "stem.collection": [],
   "stem.collectionsession": [],
   "stem.epoch": [],
+  "stem.extrafield": [],
   "stem.project": [
    {
     "model": "stem.project",
@@ -225,7 +254,8 @@
     "fields": {
      "created_at": "2024-01-01T00:00:00Z",
      "description": "<p>Synthetic project used to test <b>brainstem-nwb</b>.</p>",
-     "extra_content_json": null,
+     "extra_fields": [],
+     "free_form_fields": null,
      "is_public": false,
      "name": "Hippocampal dynamics (synthetic)",
      "name_used_in_storage": "",
@@ -240,6 +270,7 @@
     }
    }
   ],
+  "stem.projectfieldvalue": [],
   "stem.session": [
    {
     "model": "stem.session",
@@ -249,7 +280,8 @@
      "datastorage": [],
      "date_time": "2024-04-15T11:00:00Z",
      "description": "Whole-cell recordings in acute slices",
-     "extra_content_json": null,
+     "extra_fields": [],
+     "free_form_fields": null,
      "name": "SM04_slices",
      "name_used_in_storage": null,
      "projects": [
@@ -269,12 +301,15 @@
    }
   ],
   "stem.sessiondatastorage": [],
+  "stem.sessionfieldvalue": [],
   "stem.specimen": [
    {
     "model": "stem.specimen",
     "pk": "280a8826-9168-562d-b70c-c6fb1a4e9aad",
     "fields": {
      "created_at": "2024-01-01T00:00:00Z",
+     "extra_fields": [],
+     "free_form_fields": null,
      "laterality": "right",
      "local_identifier": "S2",
      "notes": null,
@@ -299,6 +334,8 @@
     "pk": "82f6d27d-6f8b-5ebc-8d18-c7762b0ee5e5",
     "fields": {
      "created_at": "2024-01-01T00:00:00Z",
+     "extra_fields": [],
+     "free_form_fields": null,
      "laterality": "left",
      "local_identifier": "S1",
      "notes": null,
@@ -319,6 +356,7 @@
     }
    }
   ],
+  "stem.specimenfieldvalue": [],
   "stem.specimenset": [
    {
     "model": "stem.specimenset",
@@ -327,7 +365,8 @@
      "baseline_conditions": null,
      "created_at": "2024-01-01T00:00:00Z",
      "description": null,
-     "extra_content_json": null,
+     "extra_fields": [],
+     "free_form_fields": null,
      "item_count": 6,
      "name": "SM04 acute slices",
      "preparation_conditions": [
@@ -356,6 +395,7 @@
     }
    }
   ],
+  "stem.specimensetfieldvalue": [],
   "stem.subject": [
    {
     "model": "stem.subject",
@@ -366,7 +406,8 @@
      "created_at": "2024-01-01T00:00:00Z",
      "death_date": null,
      "description": null,
-     "extra_content_json": null,
+     "extra_fields": [],
+     "free_form_fields": null,
      "genetic_line": "",
      "genotype": "",
      "licenses": [],
@@ -387,6 +428,7 @@
     }
    }
   ],
+  "stem.subjectfieldvalue": [],
   "taxonomies.anatomicalreference": [
    {
     "model": "taxonomies.anatomicalreference",
@@ -400,6 +442,7 @@
      "created_at": "2024-01-01T00:00:00Z",
      "homepage": "",
      "is_active": true,
+     "is_species_default": false,
      "license_name": "",
      "license_url": "",
      "name": "Allen Mouse Common Coordinate Framework",
@@ -411,6 +454,9 @@
      "shape": null,
      "source": "",
      "species": "9d568915-1c63-53b6-a633-9fc5b47bc92a",
+     "stage_day": null,
+     "stage_kind": "",
+     "stage_label": "",
      "updated_at": "2024-01-01T00:00:00Z",
      "version": "2017",
      "visualization_status": ""

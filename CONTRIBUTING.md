@@ -51,15 +51,17 @@ See [docs/design/architecture.md](docs/design/architecture.md). In short:
 
 brainstem-nwb reads the data model from the server at run time (`store/datamodel.py`), so nothing is regenerated. When www.brainstem.org gains a field, `tests/test_spec.py` fails and lists it: map it, mark it `STRUCTURAL`, or add it to `MANIFEST_ONLY` with a reason. A new record type in the export goes into `EXPORT_LABELS` in `store/datamodel.py`. When the server's data model generation changes (`brainstem-nwb data-model` shows it), review the mappings and update `SUPPORTED_DATA_MODELS` in `_version.py`.
 
-The contract exports (`tests/fixtures/exports/server_contract_<version>*.json`) are written by the server's own export builder, one pair per export format the tests cover (2.1 and 2.2). Regenerating them needs a BrainSTEM server checkout, so it is a maintainer task; it uses a throwaway database. For the format the server writes now:
+The contract exports (`tests/fixtures/exports/server_contract_<version>*.json`) are written by the server's own export builder, one pair per export format the tests cover (2.1, 2.2 and 3.0). Regenerating them needs a BrainSTEM server checkout, so it is a maintainer task; it uses a throwaway database. For the format the server writes now:
 
 ```bash
 /path/to/brainstem/.venv/bin/python scripts/make_contract_export.py /path/to/brainstem \
-    tests/fixtures/exports/server_contract_2_2.json \
-    --session-output tests/fixtures/exports/server_contract_2_2_session.json
+    tests/fixtures/exports/server_contract_3_0.json \
+    --session-output tests/fixtures/exports/server_contract_3_0_session.json
 ```
 
-When the server's export format changes, add a pair for the new version, add it to `VERSIONS` in `tests/test_contract.py`, and raise `KNOWN_EXPORT_MINOR` in `_version.py` for a new minor version.
+The pairs of older formats are kept as the server wrote them at the time; do not regenerate them.
+
+When the server's export format changes, add a pair for the new version and add it to `VERSIONS` in `tests/test_contract.py`. In `_version.py`, raise the minor version in `KNOWN_EXPORT_FORMATS` for a new minor version; for a new major version add an entry there, keep reading the older majors, and read what was renamed under its new name (`store/graph.py` does this for `extra_content_json`, which format 3.0 renamed to `free_form_fields`). The synthetic scenarios follow the format the server writes now.
 
 ## Test fixtures
 
@@ -78,7 +80,7 @@ Implement `brainstem_nwb.raw.base.RawDataConverter` and register it. A converter
 ## Releases
 
 1. Set the version in `src/brainstem_nwb/_version.py` and date the release in `CHANGELOG.md`.
-2. Commit, then tag and push: `git tag v0.1.0 && git push origin v0.1.0`.
+2. Commit, then tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
 
 The `Release` workflow checks that the tag matches the version, runs the tests, builds, and publishes to PyPI with trusted publishing (no token).
 

@@ -5,7 +5,7 @@ and the metadata-only banner. The provenance block is appended by the writer.
 
 from __future__ import annotations
 
-from ..normalize.kv import key_values, repository_links
+from ..normalize.kv import repository_links
 from ..normalize.text import humanize_code
 from ..normalize.units import is_performed
 from . import describe
@@ -39,8 +39,16 @@ METADATA_ONLY_BANNER = (
     MappingRule(
         id="notes.session_fields",
         destination="NWBFile.notes (sections 'Session custom fields', 'Repository links')",
-        sources=("stem.session.extra_content_json", "stem.session.repository_links_json"),
-        transform="'key: value' lines; '<repository>: <url>' lines",
+        sources=("stem.session.free_form_fields", "stem.sessionfieldvalue.value_number",
+                 "stem.sessionfieldvalue.value_integer", "stem.sessionfieldvalue.value_text",
+                 "stem.sessionfieldvalue.value_boolean", "stem.sessionfieldvalue.value_date",
+                 "stem.extrafield.key", "stem.extrafield.label", "stem.extrafield.unit",
+                 "stem.session.repository_links_json"),
+        transform="free-form fields as 'key: value' lines (extra_content_json in a 2.x export), then the "
+                  "session's extra field values as 'Label (key): value unit' lines: the value from the column of "
+                  "its type, the key, label and unit from its extra field definition; '<repository>: <url>' lines",
+        missing="not written; a value whose definition is not in the export is written as 'extra field <id>: "
+                "value' (EXTRA_FIELD_DEFINITION_MISSING)",
     ),
     MappingRule(
         id="notes.banner",
@@ -109,12 +117,13 @@ def map_notes(ctx: MapContext) -> None:
         ctx.add_notes("Behaviors", lines)
         ctx.map("notes.behaviors", "NWBFile.notes#Behaviors", "present", "\n".join(lines), ctx.unit.role("behavior"))
 
-    custom = [f"{key}: {value}" for key, value in key_values(session.get("extra_content_json"))]
+    custom = [field.text() for field in describe.custom_fields(store, session)]
     ctx.add_notes("Session custom fields", custom)
     links = [f"{repo}: {url}" for repo, url in repository_links(session.get("repository_links_json"))]
     ctx.add_notes("Repository links", links)
     if custom or links:
-        ctx.map("notes.session_fields", "NWBFile.notes#Session", "present", "\n".join(custom + links), [session])
+        ctx.map("notes.session_fields", "NWBFile.notes#Session", "present", "\n".join(custom + links),
+                [session, *(value for value, _definition in store.field_values(session))])
 
     map_slices(ctx)
 

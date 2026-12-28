@@ -11,6 +11,7 @@ from typing import Any
 from .builder import ExportBuilder
 
 REGION_CA1 = "0c5b1f2e-0000-4000-8000-0000000000a1"
+MISSING_DEFINITION = "0c5b1f2e-0000-4000-8000-0000000000e9"  # an extra field a value names, not in the export
 REGION_MOP = "0c5b1f2e-0000-4000-8000-0000000000a2"
 DANGLING_REGION = "0c5b1f2e-0000-4000-8000-0000000000a9"  # referenced but not in the export
 
@@ -57,7 +58,7 @@ def ephys() -> dict[str, Any]:
     session = b.session("SM01_2024-04-01", date_time="2024-04-01T10:00:00.000Z",
                         description="<p>Open field exploration followed by sleep.</p>", subjects=[subject],
                         tags=["open field"], name_used_in_storage="SM01_240401",
-                        extra_content_json=[{"key": "room temperature", "value": "22 C"}],
+                        free_form_fields={"roomTemperature": "22 C"},
                         repository_links_json=[{"repository": "DANDI", "url": "https://dandiarchive.org/dandiset/000000"}])
     protocol = b.add("personal_attributes.protocol", "surgery", name="Rodent survival surgery",
                      protocol_type="surgical", url="https://example.org/protocols/surgery")
@@ -306,13 +307,13 @@ def multisession() -> dict[str, Any]:
 
 
 def edge_cases() -> dict[str, Any]:
-    """A newer format minor (2.9) with an unknown label and field, legacy values and odd durations."""
+    """A newer format minor (3.9) with an unknown label and field, legacy values and odd durations."""
     b = ExportBuilder()
     mouse, _ = _base(b)
-    subject = b.subject("Edge/Case #1", mouse, sex="U", extra_content_json={"cage": "C-12", "diet": None},
+    subject = b.subject("Edge/Case #1", mouse, sex="U", free_form_fields={"cage": "C-12", "diet": None},
                         description="<ul><li>first</li><li>second &amp; third</li></ul>")
     session = b.session("edge session (1)", date_time="2024-07-01T23:30:00.5+02:00", description="",
-                        subjects=[subject], extra_content_json={"legacy": "dict form"})
+                        subjects=[subject], free_form_fields=[{"key": "legacy", "value": "list form"}])
     b.add("modules.procedure", "undated", type="Craniotomy", subject=subject, target_regions=[DANGLING_REGION])
     b.add("modules.procedure", "future-type", type="TimeTravelImplant", subject=subject,
           date_time="2024-06-01T10:00:00Z")
@@ -324,14 +325,14 @@ def edge_cases() -> dict[str, Any]:
     b.add("stem.epoch", "open", name="open ended", session=session, start="00:00:00", end=None, order=2)
     b.add("stem.epoch", "backwards", name="backwards", session=session, start="00:10:00", end="00:05:00", order=3)
     payload = b.to_dict()
-    payload["export_info"]["format_version"] = "2.9"
+    payload["export_info"]["format_version"] = "3.9"
     payload["records"]["stem.futurething"] = [{"model": "stem.futurething", "pk": "f-1", "fields": {"name": "x"}}]
     payload["records"]["stem.session"][0]["fields"]["new_field"] = "from the future"
     return payload
 
 
 def session_export() -> dict[str, Any]:
-    """A session export (format 2.1 scope "session") of a session that belongs to two projects."""
+    """A session export (scope "session") of a session that belongs to two projects."""
     b = ExportBuilder()
     mouse, strain = _base(b)
     other = b.add("stem.project", "Second project", name="Second project (synthetic)", tags=["memory"],
@@ -346,6 +347,79 @@ def session_export() -> dict[str, Any]:
     return b.to_dict()
 
 
+def extra_fields() -> dict[str, Any]:
+    """
+    Extra fields (export format 3.0): definitions, a value of every type on several kinds of record, free-form
+    fields, values that stay out of the file, and a value whose definition is not in the export.
+    """
+    b = ExportBuilder()
+    mouse, strain = _base(b, free_form_fields={"funder": "Example Foundation"})
+    subject = b.subject("SynthMouse07", mouse, strain=strain, sex="F", birth_date="2024-01-10",
+                        free_form_fields={"cage": "C-12"})
+    session = b.session("SM07_task", date_time="2024-05-10T09:00:00Z", description="Task session with extra fields",
+                        subjects=[subject], free_form_fields={"rig": "B", "roomTemperature": 22.5})
+    setup = b.add("personal_attributes.setup", "box", name="Operant box", location="Room 103")
+    camera = b.add("modules.equipment", "cam7", name="Box camera", type="Camera", setup=setup)
+    inventory = b.add("personal_attributes.inventory", "freezer", name="-80 freezer")
+    supplier = b.add("resources.supplier", "addgene", name="Addgene")
+    virus = b.add("resources.consumable", "gcamp", name="AAV9-hSyn-GCaMP6f", type="Virus", supplier=supplier)
+    stock = b.add("modules.consumablestock", "gcamp-b7", consumable=virus, inventory=inventory, type="Virus",
+                  type_json={"batchId": "B-7"}, free_form_fields={"shelf": "B3"})
+    injection = b.add("modules.procedure", "injection", type="VirusInjection", subject=subject,
+                      date_time="2024-04-10T10:00:00Z", target_regions=[REGION_CA1],
+                      free_form_fields={"operatingRoom": "OR-2"})
+    b.add("modules.materialusage", "virus-use", procedure=injection, type="Virus", consumable_stock=stock, order=0)
+    perfusion = b.add("modules.procedure", "perfusion", type="PerfusionFixation", subject=subject,
+                      date_time="2024-06-01T09:00:00Z")
+    assay = b.add("personal_attributes.behavioralassay", "task", name="Two-choice task")
+    behavior_pk = b.add("modules.behavior", "task", session=session, subjects=[subject], setup=setup,
+                        behavioralassay=assay, order=0, free_form_fields={"cueSet": "A"})
+    tracking = b.add("modules.dataacquisition", "video", session=session, type="VideoTracking", order=0,
+                     equipment=[camera], type_json={"fileName": "task.mp4", "format": "mp4"})
+    b.add("stem.epoch", "task", name="task", session=session, start="00:00:00", end="00:40:00", order=0,
+          behavior=behavior_pk, dataacquisitions=[tracking])
+
+    # Definitions: of the project, of the setup (equipment) and of the inventory (stocks). The server exports
+    # the last two with label, type, unit and category only.
+    trials = b.extra_field("session", "nTrials", "Number of trials", "integer", minimum=0.0)
+    reward = b.extra_field("session", "rewardVolume", "Reward volume", "number", unit="µL")
+    scored = b.extra_field("session", "sleepScored", "Sleep scored", "boolean", category="processing_status")
+    b.extra_field("session", "notUsed", "Not used", "text")  # no record holds a value for it
+    # Of another lab's project, on a record shared with it: the same key, without description and links
+    trials_other = b.extra_field("session", "nTrials", "Completed trials", "integer", projects=[], description="")
+    housing = b.extra_field("subject", "housing", "Housing", "choice", options=["Single", "Group"])
+    weaned = b.extra_field("subject", "weaningDate", "Weaning date", "date")
+    grant = b.extra_field("project", "grantNumber", "Grant number", "text")
+    performance = b.extra_field("behavior", "performance", "Performance", "number", unit="%", minimum=0.0,
+                                maximum=100.0, category="analysis_result")
+    sorting = b.extra_field("data_acquisition", "trackingStatus", "Tracking", "text", category="processing_status",
+                            record_types=["VideoTracking"])
+    bleeding = b.extra_field("procedure", "bleeding", "Bleeding", "boolean")
+    calibrated = b.extra_field("equipment", "lastCalibration", "Last calibration", "date", category="maintenance",
+                               setups=[], description="")
+    checked = b.extra_field("consumable_stock", "titerChecked", "Titer checked", "boolean",
+                            category="quality_control", inventories=[], description="")
+    price = b.extra_field("consumable_stock", "unitPrice", "Unit price", "number", category="ordering",
+                          inventories=[], description="")
+
+    b.field_value("stem.session", session, trials, 120)
+    b.field_value("stem.session", session, trials_other, 95)
+    b.field_value("stem.session", session, reward, 4)  # a whole number of the type Number: stored as 4.0
+    b.field_value("stem.session", session, scored, False)
+    b.field_value("stem.session", session, MISSING_DEFINITION, "kept", value_type="text")
+    b.field_value("stem.subject", subject, housing, "Group")
+    b.field_value("stem.subject", subject, weaned, "2024-01-23")
+    b.field_value("stem.project", b.project_pk, grant, "SYN-0001")
+    b.field_value("modules.behavior", behavior_pk, performance, 87.5)
+    b.field_value("modules.dataacquisition", tracking, sorting, "Curated")
+    b.field_value("modules.procedure", injection, bleeding, False)
+    b.field_value("modules.procedure", perfusion, bleeding, True)  # a procedure after the session: left out
+    b.field_value("modules.equipment", camera, calibrated, "2024-02-15")
+    b.field_value("modules.consumablestock", stock, checked, True)
+    b.field_value("modules.consumablestock", stock, price, 120.5)  # ordering: inventory management, left out
+    return b.to_dict()
+
+
 SCENARIOS = {
     "ephys": ephys,
     "behavior": behavior,
@@ -355,4 +429,5 @@ SCENARIOS = {
     "multisession": multisession,
     "edge_cases": edge_cases,
     "session_export": session_export,
+    "extra_fields": extra_fields,
 }

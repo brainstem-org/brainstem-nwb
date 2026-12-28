@@ -5,6 +5,9 @@ Foreign keys in the export are bare primary keys and many-to-many fields are sor
 which record type a field points to comes from the inventory. A link can point outside the file
 (users, brain regions, publications, records of other projects), which ``Ref.reason`` reports
 as ``not_in_export`` instead of failing.
+
+Records are indexed under the field names of export format 3.0: a 2.x file's ``extra_content_json`` is
+read as ``free_form_fields``, so the mapping is written once for both formats.
 """
 
 from __future__ import annotations
@@ -15,6 +18,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from ..retrieval.loader import ProjectExport
+from .datamodel import FIELD_VALUE_TABLES, FREE_FORM_FIELDS, FREE_FORM_FIELDS_2X
 from .inventory import DROPPED_FIELDS, Inventory, get_inventory
 
 LOG_ENTRY_LABELS = ("modules.moduleslogentry", "modules.startendmoduleslogentry")
@@ -56,7 +60,8 @@ class RecordStore:
         self._by_key: dict[tuple[str, str], Record] = {}
         self._by_label: dict[str, list[Record]] = {}
         for label, items in export.records.items():
-            records = [Record(label=label, pk=str(item["pk"]), fields=item["fields"]) for item in items]
+            records = [Record(label=label, pk=str(item["pk"]), fields=_current_names(item["fields"]))
+                       for item in items]
             records.sort(key=lambda record: record.pk)
             self._by_label[label] = records
             for record in records:
@@ -140,6 +145,22 @@ class RecordStore:
         entries = self._log_entries.get((log.label, log.pk), [])
         return sorted(entries, key=lambda e: (str(e.get("date_time") or e.get("start_date_time") or ""), e.pk))
 
+    def field_values(self, record: Record) -> list[tuple[Record, Record | None]]:
+        """
+        The extra field values of ``record`` (export format 3.0), each with its definition, ordered by the
+        definition's label and key. The definition is None when the export does not hold it.
+        """
+        table = FIELD_VALUE_TABLES.get(record.label)
+        if table is None:
+            return []
+        value_label, parent_field = table
+        pairs = [(value, self.fk_record(value, "definition"))
+                 for value in self.referrers(record, value_label, parent_field)]
+        return sorted(pairs, key=lambda pair: (
+            (str(pair[1].get("label") or ""), str(pair[1].get("key") or ""), pair[1].pk) if pair[1] is not None
+            else ("", "", str(pair[0].get("definition") or "")),
+            pair[0].pk))
+
     def restricted_name(self, label: str, pk: str) -> str | None:
         return self._restricted.get((label, str(pk)))
 
@@ -170,6 +191,13 @@ class RecordStore:
         if name is not None:
             return Ref(label=label, pk=pk, record=None, reason="restricted", name=name)
         return Ref(label=label, pk=pk, record=None, reason="not_in_export")
+
+
+def _current_names(fields: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The fields of a record under their format 3.0 names (a 2.x record's ``extra_content_json`` renamed)."""
+    if FREE_FORM_FIELDS_2X not in fields or FREE_FORM_FIELDS in fields:
+        return fields
+    return {(FREE_FORM_FIELDS if name == FREE_FORM_FIELDS_2X else name): value for name, value in fields.items()}
 
 
 def _keys(value: Any) -> Iterable[str]:

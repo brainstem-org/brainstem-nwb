@@ -6,13 +6,18 @@ models, exports it with ``stem.services.project_export.build_project_export`` an
 JSON. The committed results (tests/fixtures/exports/server_contract_<version>*.json) prove the exporter
 reads what the server really writes (value encodings, link lists, labels).
 
+Since format 3.0 the project also holds extra fields: definitions of both projects, of the rig's setup and
+of an inventory, a value for every kind of record that can hold one and of every value type, written
+through the server's ``write_values``, and free-form fields. With a checkout that writes an older
+format, the extra-field part is skipped.
+
 Run with the BrainSTEM server's Python environment, against a checkout of the branch with the
 project export (never against a real database: the database file is created in a temporary
 directory)::
 
     /path/to/brainstem/.venv/bin/python scripts/make_contract_export.py /path/to/brainstem-checkout \
-        tests/fixtures/exports/server_contract_2_2.json \
-        --session-output tests/fixtures/exports/server_contract_2_2_session.json
+        tests/fixtures/exports/server_contract_3_0.json \
+        --session-output tests/fixtures/exports/server_contract_3_0_session.json
 """
 
 import argparse
@@ -108,6 +113,17 @@ def build_project():
     Project.objects.filter(name__in=["Contract project", "Contract project B"]).delete()
     Setup.objects.filter(name="Contract rig").delete()
     BehavioralAssay.objects.filter(name="Contract assay").delete()
+    try:  # format 3.0: extra fields; their values went with the records above
+        ExtraField = apps.get_model("stem.extrafield")
+    except LookupError:
+        ExtraField = None
+    else:
+        from personal_attributes.models.Inventory import Inventory
+        from stem.models.SpecimenSet import SpecimenSet
+
+        SpecimenSet.objects.filter(name="Contract sections").delete()
+        Inventory.objects.filter(name="Contract freezer").delete()
+        ExtraField.objects.filter(description__startswith=EXTRA_FIELD_MARK).delete()
     user, _ = User.objects.get_or_create(email="contract@example.org",
                                          defaults={"first_name": "Contract", "last_name": "Export"})
     project = Project.objects.create(name="Contract project", description="<p>Server contract fixture.</p>",
@@ -198,7 +214,116 @@ def build_project():
     epoch.manipulations.add(stimulation)
     Epoch.objects.create(name="late", session=session, start=dt.timedelta(days=1, hours=2),
                          end=dt.timedelta(days=1, hours=3), user=user)
+    if ExtraField is not None:
+        add_extra_fields(ExtraField, user, project=project, second=second, session=session, subject=subject,
+                         behavior=behavior, recording=recording, implant=implant, probe=probe, setup=setup,
+                         amplifier=amplifier)
     return user, project, session
+
+
+EXTRA_FIELD_MARK = "Contract fixture:"
+
+
+def add_extra_fields(ExtraField, user, *, project, second, session, subject, behavior, recording, implant, probe,
+                     setup, amplifier) -> None:
+    """Extra fields of format 3.0: definitions, one value of every type, and free-form fields.
+
+    Two definitions share the key ``nTrials``: one of each project of the session. The project export of the
+    first project therefore holds the second as a definition of a project it does not cover (label, type and
+    unit only). ``bleeding`` is false and ``rewardVolume`` a whole number, the two values a careless reader drops
+    or rewrites.
+
+    The kinds of record the contract project otherwise lacks are added here, so that every value table has a
+    row: a specimen set of the subject with a specimen and a specimen procedure (not linked to the session), and
+    a consumable stock used in an anesthesia before the implant.
+    """
+    from guardian.shortcuts import assign_perm
+    from modules.models.ConsumableStock import ConsumableStock
+    from modules.models.MaterialUsage import MaterialUsage
+    from modules.models.Procedure import Procedure
+    from modules.models.SpecimenProcedure import SpecimenProcedure
+    from modules.services.material_usage import build_source_snapshot
+    from personal_attributes.models.Inventory import Inventory
+    from resources.models.Consumable import Consumable
+    from resources.models.Supplier import Supplier
+    from shared.extra_fields.values import write_values
+    from stem.models.Specimen import Specimen
+    from stem.models.SpecimenSet import SpecimenSet
+
+    sections = SpecimenSet.objects.create(name="Contract sections", type="SectionSeries", subject=subject,
+                                          user=user)
+    sections.projects.add(project)
+    section = Specimen.objects.create(specimen_set=sections, local_identifier="S1", user=user)
+    fixation = SpecimenProcedure.objects.create(specimen_set=sections, type="Fixation", user=user,
+                                                date_time=dt.datetime(2024, 4, 2, 9, 0, tzinfo=UTC))
+    inventory = Inventory.objects.create(name="Contract freezer", user=user)
+    assign_perm("read_inventory", user, inventory)
+    agent, _ = Consumable.objects.get_or_create(
+        name="Contract isoflurane", defaults={"type": "PharmacologicalAgent", "type_json": {}, "user": user,
+                                              "supplier": Supplier.objects.get(name="Contract Supplier")})
+    stock = ConsumableStock.objects.create(inventory=inventory, consumable=agent, type="PharmacologicalAgent",
+                                           type_json={}, user=user)
+    anesthesia = Procedure.objects.create(type="Anesthesia", subject=subject, user=user, type_json={},
+                                          date_time=dt.datetime(2024, 3, 1, 10, 30, tzinfo=UTC))
+    MaterialUsage.objects.create(procedure=anesthesia, type="AnestheticAgent", consumable_stock=stock, user=user,
+                                 source_snapshot=build_source_snapshot(consumable_stock=stock))
+
+    def define(kind, key, label, value_type, *, owners, owners_field="projects", **fields):
+        definition = ExtraField.objects.create(
+            user=user, key=key, label=label, record_kind=kind, value_type=value_type,
+            description=f"{EXTRA_FIELD_MARK} {label.lower()}.", **fields)
+        getattr(definition, owners_field).set(owners)
+        return definition
+
+    trials = define("session", "nTrials", "Number of trials", "integer", owners=[project], minimum=0)
+    trials_b = define("session", "nTrials", "Completed trials", "integer", owners=[second])
+    reward = define("session", "rewardVolume", "Reward volume", "number", owners=[project], unit="µL")
+    scored = define("session", "sleepScored", "Sleep scored", "boolean", owners=[project],
+                    category="processing_status")
+    housing = define("subject", "housing", "Housing", "choice", owners=[project], options=["Single", "Group"])
+    weaned = define("subject", "weaningDate", "Weaning date", "date", owners=[project])
+    grant = define("project", "grantNumber", "Grant number", "text", owners=[project])
+    performance = define("behavior", "performance", "Performance", "number", owners=[project], unit="%",
+                         minimum=0, maximum=100, category="analysis_result")
+    sorting = define("data_acquisition", "sortingStatus", "Spike sorting", "text", owners=[project],
+                     record_types=["ExtracellularEphys"], category="processing_status")
+    bleeding = define("procedure", "bleeding", "Bleeding", "boolean", owners=[project])
+    mount = define("experimental_interface", "mountType", "Mount", "text", owners=[project])
+    calibrated = define("equipment", "lastCalibration", "Last calibration", "date", owners=[setup],
+                        owners_field="setups", category="maintenance")
+    thickness = define("specimen_set", "sectionThickness", "Section thickness", "number", owners=[project],
+                       unit="µm")
+    damaged = define("specimen", "damaged", "Damaged", "boolean", owners=[project], category="quality_control")
+    fixative = define("specimen_procedure", "fixativeLot", "Fixative lot", "text", owners=[project])
+    opened = define("consumable_stock", "openedOn", "Opened on", "date", owners=[inventory],
+                    owners_field="inventories", category="storage")
+    checked = define("consumable_stock", "purityChecked", "Purity checked", "boolean", owners=[inventory],
+                     owners_field="inventories", category="quality_control")
+
+    for record, free_form in (
+        (project, {"funder": "Example Foundation"}),
+        (session, {"rig": "B", "roomTemperature": 22.5}),
+        (subject, {"cage": "C-12"}),
+        (behavior, {"cueSet": "A"}),
+        (implant, {"operatingRoom": "OR-2"}),
+        (sections, {"box": "7"}),
+        (stock, {"shelf": "B3"}),
+    ):
+        record.free_form_fields = free_form
+        record.save()
+
+    write_values(session, {trials: 120, trials_b: 95, reward: 4, scored: True})
+    write_values(subject, {housing: "Group", weaned: "2024-01-23"})
+    write_values(project, {grant: "SYN-0001"})
+    write_values(behavior, {performance: 87.5})
+    write_values(recording, {sorting: "Curated"})
+    write_values(implant, {bleeding: False})
+    write_values(probe, {mount: "Microdrive"})
+    write_values(amplifier, {calibrated: "2024-02-15"})
+    write_values(sections, {thickness: 50})
+    write_values(section, {damaged: False})
+    write_values(fixation, {fixative: "PFA-0424"})
+    write_values(stock, {opened: "2024-02-01", checked: True})
 
 
 def main() -> None:

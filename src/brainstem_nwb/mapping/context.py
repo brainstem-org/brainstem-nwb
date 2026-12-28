@@ -53,8 +53,8 @@ class MapContext:
         return self.store.inventory
 
     def unique_name(self, name: str) -> str:
-        """An NWB object name not used yet in this file ('/' is not allowed in NWB names)."""
-        base = (name or "unnamed").replace("/", "-").strip() or "unnamed"
+        """An NWB object name not used yet in this file ('/' and ':' are not allowed in NWB names)."""
+        base = (name or "unnamed").replace("/", "-").replace(":", "-").strip() or "unnamed"
         candidate, counter = base, 2
         while candidate in self._names:
             candidate = f"{base} ({counter})"

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..normalize.kv import CustomField, extra_field_value, free_form_fields
 from ..normalize.quantities import parse_quantity
 from ..normalize.text import html_to_text, humanize_code, humanize_key, one_line
 from ..normalize.timeutil import isoformat_utc, parse_datetime
@@ -120,6 +121,18 @@ def coordinates_text(system: Any, coordinates: Any) -> str:
         return ""
     prefix = f"{system} " if system else ""
     return f"{prefix}{', '.join(parts)}"
+
+
+def custom_fields(store: RecordStore, record: Record) -> list[CustomField]:
+    """
+    The custom fields of ``record``: its free-form fields in their stored order, then the values of its
+    extra fields (export format 3.0) by label, each with the key, label, unit and type of its definition.
+    """
+    fields = free_form_fields(record.get("free_form_fields"))
+    for value, definition in store.field_values(record):
+        fields.append(extra_field_value(value.fields, definition.fields if definition is not None else None,
+                                        str(value.get("definition") or "")))
+    return fields
 
 
 def region_records(store: RecordStore, record: Record, field_name: str = "target_regions") -> tuple[list[Record], int]:

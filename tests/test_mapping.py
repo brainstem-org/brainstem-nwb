@@ -77,7 +77,7 @@ class TestNWBFile:
         notes = ephys_unit.nwb.nwbfile.notes
         assert notes.startswith("METADATA-ONLY EXPORT")
         assert "Behaviors:\nBehavior [brainstem:behavior/" in notes
-        assert "room temperature: 22 C" in notes
+        assert "roomTemperature: 22 C" in notes
         assert "DANDI: https://dandiarchive.org/dandiset/000000" in notes
         assert ephys_unit.nwb.provenance["session_id"] == ephys_unit.session.id
 

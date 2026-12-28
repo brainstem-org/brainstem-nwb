@@ -42,6 +42,9 @@ _CODES = [
                 "file and kept in the manifest."),
     WarningCode("UNKNOWN_FIELD", "info",
                 "A record has a field this release does not know; it is kept in the manifest."),
+    WarningCode("EXTRA_FIELD_DEFINITION_MISSING", "warning",
+                "A record holds a value for an extra field whose definition (stem.extrafield) is not in the "
+                "export, so its key, label and unit are unknown; the value is written with the definition's id."),
     WarningCode("SESSION_START_TIME_MISSING", "error",
                 "The session has no date and time; NWB requires a session start time, so no file is written."),
     WarningCode("NO_SUBJECT", "error",

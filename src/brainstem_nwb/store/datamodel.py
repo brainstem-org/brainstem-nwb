@@ -38,23 +38,58 @@ DEFAULT_SERVER = "https://www.brainstem.org/"
 CACHE_ENV = "BRAINSTEM_NWB_CACHE"
 DIRECTORY_ENV = "BRAINSTEM_NWB_DATA_MODEL"
 
-# The record types a format 2.1 export holds. Records of other types are reported as UNKNOWN_LABEL.
+# Extra fields (export format 3.0). ``EXTRA_FIELD`` holds the definitions (key, label, type, unit, ...). The
+# value a record holds for one is a record of its own, in the table of its kind of record:
+# record label -> (label of its value records, the field of a value that names its record).
+EXTRA_FIELD = "stem.extrafield"
+FIELD_VALUE_TABLES: dict[str, tuple[str, str]] = {
+    "stem.project": ("stem.projectfieldvalue", "project"),
+    "stem.session": ("stem.sessionfieldvalue", "session"),
+    "stem.subject": ("stem.subjectfieldvalue", "subject"),
+    "stem.specimenset": ("stem.specimensetfieldvalue", "specimen_set"),
+    "stem.specimen": ("stem.specimenfieldvalue", "specimen"),
+    "modules.behavior": ("modules.behaviorfieldvalue", "behavior"),
+    "modules.dataacquisition": ("modules.dataacquisitionfieldvalue", "data_acquisition"),
+    "modules.procedure": ("modules.procedurefieldvalue", "procedure"),
+    "modules.specimenprocedure": ("modules.specimenprocedurefieldvalue", "specimen_procedure"),
+    "modules.experimentalinterface": ("modules.experimentalinterfacefieldvalue", "experimental_interface"),
+    "modules.consumablestock": ("modules.consumablestockfieldvalue", "consumable_stock"),
+    "modules.equipment": ("modules.equipmentfieldvalue", "equipment"),
+}
+FIELD_VALUE_LABELS = tuple(sorted(label for label, _parent in FIELD_VALUE_TABLES.values()))
+# The value of an extra field is in the column of its type (column -> kind of value); exactly one is set.
+FIELD_VALUE_COLUMNS = {"value_number": "float", "value_integer": "int", "value_text": "text",
+                       "value_boolean": "bool", "value_date": "date"}
+# The name format 3.0 gave the free key/value field of projects, sessions, subjects and specimen sets; 2.x
+# files, and the data model of a server that writes them, still have the old name.
+FREE_FORM_FIELDS = "free_form_fields"
+FREE_FORM_FIELDS_2X = "extra_content_json"
+
+# The record types a format 3.0 export holds (2.x files lack the extra field labels). Records of other
+# types are reported as UNKNOWN_LABEL.
 EXPORT_LABELS = (
     "dissemination.journal", "dissemination.publication",
-    "modules.behavior", "modules.consumablestock", "modules.dataacquisition", "modules.dataacquisitioninterface",
-    "modules.episodepersonnel", "modules.equipment", "modules.experimentalinterface", "modules.manipulation",
+    "modules.behavior", "modules.behaviorfieldvalue", "modules.consumablestock",
+    "modules.consumablestockfieldvalue", "modules.dataacquisition", "modules.dataacquisitionfieldvalue",
+    "modules.dataacquisitioninterface",
+    "modules.episodepersonnel", "modules.equipment", "modules.equipmentfieldvalue",
+    "modules.experimentalinterface", "modules.experimentalinterfacefieldvalue", "modules.manipulation",
     "modules.manipulationinterface", "modules.materialusage", "modules.materialusagetarget",
-    "modules.moduleslogentry", "modules.procedure", "modules.procedureepisode", "modules.procedureinterface",
+    "modules.moduleslogentry", "modules.procedure", "modules.procedureepisode", "modules.procedurefieldvalue",
+    "modules.procedureinterface",
     "modules.procedurelog", "modules.procedurestage", "modules.procedurestagetarget", "modules.specimenlog",
-    "modules.specimenprocedure", "modules.specimenproceduretarget", "modules.startendmoduleslogentry",
+    "modules.specimenprocedure", "modules.specimenprocedurefieldvalue", "modules.specimenproceduretarget",
+    "modules.startendmoduleslogentry",
     "modules.subjectlog",
     "personal_attributes.behavioralassay", "personal_attributes.datastorage", "personal_attributes.inventory",
     "personal_attributes.license", "personal_attributes.protocol", "personal_attributes.protocolallowedsubtype",
     "personal_attributes.setup",
     "resources.consumable", "resources.hardwaredevice", "resources.supplier",
     "stem.breeding", "stem.cohort", "stem.cohortsubject", "stem.collection", "stem.collectionsession",
-    "stem.epoch", "stem.project", "stem.session", "stem.sessiondatastorage", "stem.specimen", "stem.specimenset",
-    "stem.subject",
+    "stem.epoch", "stem.extrafield", "stem.project", "stem.projectfieldvalue", "stem.session",
+    "stem.sessiondatastorage", "stem.sessionfieldvalue", "stem.specimen", "stem.specimenfieldvalue",
+    "stem.specimenset", "stem.specimensetfieldvalue",
+    "stem.subject", "stem.subjectfieldvalue",
     "taxonomies.anatomicalreference", "taxonomies.anatomicalregion", "taxonomies.behavioralcategory",
     "taxonomies.behavioralparadigm", "taxonomies.coordinatetransform", "taxonomies.regulatoryauthority",
     "taxonomies.setuptype", "taxonomies.species", "taxonomies.strain",
@@ -62,7 +97,8 @@ EXPORT_LABELS = (
 )
 
 # Link tables the export holds but the server's reference documents do not describe yet: the links
-# brainstem-nwb follows in them. Used only for record types the documents leave out.
+# brainstem-nwb follows in them (field -> the record type it points to, the kind of a plain value, or None
+# for text). Used only for record types the documents leave out.
 LINK_TABLES: dict[str, dict[str, str | None]] = {
     "modules.procedureinterface": {"procedure": "modules.procedure", "interface": "modules.experimentalinterface",
                                    "relationship": None, "notes": None},
@@ -72,6 +108,11 @@ LINK_TABLES: dict[str, dict[str, str | None]] = {
     "modules.specimenproceduretarget": {"specimen_procedure": "modules.specimenprocedure",
                                         "specimen": "stem.specimen", "order": None},
     "personal_attributes.protocolallowedsubtype": {"protocol": "personal_attributes.protocol", "subtype": None},
+    # Extra field values: the record, the definition and the five value columns
+    **{
+        value_label: {parent_field: label, "definition": EXTRA_FIELD, **FIELD_VALUE_COLUMNS}
+        for label, (value_label, parent_field) in FIELD_VALUE_TABLES.items()
+    },
 }
 
 
@@ -260,6 +301,8 @@ def _labels(graph: dict[str, Any], api: dict[str, Any]) -> dict[str, dict[str, d
             if (label, name) in nullable:
                 entry["null"] = nullable[(label, name)]
             fields[name] = entry
+        if FREE_FORM_FIELDS_2X in fields and FREE_FORM_FIELDS not in fields:  # a server before format 3.0
+            fields[FREE_FORM_FIELDS] = fields.pop(FREE_FORM_FIELDS_2X)
         labels[label] = dict(sorted(fields.items()))
     for resource in api.get("resources", []):
         label = resource.get("model")
@@ -280,7 +323,8 @@ def _labels(graph: dict[str, Any], api: dict[str, Any]) -> dict[str, dict[str, d
     for label, links in LINK_TABLES.items():
         if label in labels:
             continue
-        fields = {name: ({"type": "fk", "kind": "fk", "target": target} if target else {"type": "char"})
+        fields = {name: ({"type": "fk", "kind": "fk", "target": target} if target and "." in target
+                         else {"type": target or "char"})
                   for name, target in links.items()}
         labels[label] = dict(sorted(fields.items()))
     return labels
