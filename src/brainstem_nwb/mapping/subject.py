@@ -6,12 +6,12 @@ import datetime as dt
 
 from ..manifest.models import SubjectPlan
 from ..normalize.identifiers import ncbi_taxon_iri, normalize_rrid
-from ..normalize.kv import key_values
 from ..normalize.quantities import parse_quantity
 from ..normalize.text import html_to_text, one_line
 from ..normalize.timeutil import iso_duration_days, isoformat_utc, parse_date, parse_datetime
 from ..normalize.units import subject_label
 from ..store.graph import Record
+from . import describe
 from .context import MapContext
 from .registry import MappingRule, rules
 
@@ -49,9 +49,15 @@ SECTION = "Subject"
                 sources=("stem.subject.genotype",), transform="verbatim"),
     MappingRule(id="subject.description", destination="Subject.description", section=SECTION,
                 sources=("stem.subject.description", "stem.subject.genetic_line", "stem.subject.subject_identifier",
-                         "taxonomies.strain.rrid", "stem.subject.extra_content_json"),
+                         "taxonomies.strain.rrid", "stem.subject.free_form_fields",
+                         "stem.subjectfieldvalue.value_number", "stem.subjectfieldvalue.value_integer",
+                         "stem.subjectfieldvalue.value_text", "stem.subjectfieldvalue.value_boolean",
+                         "stem.subjectfieldvalue.value_date", "stem.extrafield.key", "stem.extrafield.label",
+                         "stem.extrafield.unit"),
                 transform="description as plain text, then 'Genetic line: ...', 'External identifier: ...', "
-                          "'Strain RRID: ...', custom fields as 'key: value', and 'BrainSTEM subject: <id>'"),
+                          "'Strain RRID: ...', free-form fields as 'key: value' (extra_content_json in a 2.x "
+                          "export), the subject's extra field values as 'Label (key): value unit' (key, label and "
+                          "unit from the extra field definition), and 'BrainSTEM subject: <id>'"),
     MappingRule(id="subject.weight", destination="Subject.weight", section=SECTION,
                 sources=("modules.subjectlog.type", "modules.moduleslogentry.type_json",
                          "modules.moduleslogentry.date_time", "modules.startendmoduleslogentry.type_json",
@@ -142,14 +148,15 @@ def map_subject(ctx: MapContext) -> None:
     strain_rrid = normalize_rrid(strain.get("rrid")) if strain is not None else None
     if strain_rrid:
         description_parts.append(f"Strain RRID: {strain_rrid}.")
-    for key, value in key_values(subject.get("extra_content_json")):
-        description_parts.append(f"{key}: {value}.")
+    for field in describe.custom_fields(store, subject):
+        description_parts.append(f"{field.text()}.")
     weight, weighed = _latest_weight(ctx, subject)
     if weight is not None and weighed is not None:
         description_parts.append(f"Weight {weight} measured {isoformat_utc(weighed)}.")
     description_parts.append(f"BrainSTEM subject: {subject.pk}.")
     description = " ".join(description_parts)
-    ctx.map("subject.description", "Subject.description", "present", description, [subject])
+    ctx.map("subject.description", "Subject.description", "present", description,
+            [subject, *(value for value, _definition in store.field_values(subject))])
 
     if weight is not None and weighed is not None:
         ctx.map("subject.weight", "Subject.weight", "present", weight, [subject])

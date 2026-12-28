@@ -23,6 +23,7 @@ Each file then gets `/general/brainstem`, a `BrainstemMetadata` container. It ho
 | Group | Tables |
 |---|---|
 | Catalog | `people`, `organisms`, `suppliers`, `publications`, `atlases`, `regions`, `catalog` |
+| Extra fields | `extra_fields` (the definitions: key, label, type, unit, limits, options), `extra_field_values` (one row per value) |
 | Lab resources | `lab_resources` |
 | Project, subject, session | `projects`, `subjects`, `sessions` |
 | Ex vivo | `specimen_sets`, `specimens`, `specimen_procedures` |
@@ -38,12 +39,13 @@ Each table holds one row per record and one column per BrainSTEM field:
 - **Links.** A link to a record in an earlier table is a ragged `DynamicTableRegion`. Tables are ordered so that links never form a cycle, which keeps `to_dataframe()` working. A link within a table, or to a later table, is written as BrainSTEM ids in a text column. Links to records not in the file are listed in `unresolved_links`.
 - **Typed details.** `details_schema` and `coordinates_schema` name the BrainSTEM JSON schemas of a record's typed details and coordinates, e.g. `Procedure/VirusInjection@3.0.0`. A record that stores no schema version gets the id without a version (see [Schemas](#schemas)).
 - **Links to core NWB objects.** `interfaces.nwb_device` and `lab_resources.nwb_device` name the NWB `Device` made from the record. `epochs.nwb_epochs` links to the rows of `/intervals/epochs`.
+- **Custom fields** (export format 3.0). A record's `free_form_fields` column holds its free-form fields as JSON, and its `extra_fields` column links the definitions it holds a value for. Each value is a row of `extra_field_values`: it links its definition (`definition`) and the row of its record (`session`, `subject`, `behavior`, `procedure`, ...), and holds the value as stored in the column of its type (`value_number`, `value_integer`, `value_text`, `value_boolean` or `value_date`; the others are empty). `brainstem_id` of a value is a number that is unique only together with `brainstem_model`.
 
 **What is left out:**
 - **Administrative lab resources:** licenses, data storages, inventories, regulatory authorities, and the links to them.
-- **Administrative fields** of the resources that are kept, such as a stock's cost, dates and storage.
+- **Administrative fields** of the resources that are kept, such as a stock's cost, dates, storage and free-form fields, and the values of extra fields in the categories *ordering* and *storage*.
 - **Record bookkeeping:** creator and timestamps.
-- **Records after the session start:** procedures and log entries.
+- **Records after the session start:** procedures and log entries, and the extra field values of such procedures.
 
 Everything left out stays in the conversion manifest.
 

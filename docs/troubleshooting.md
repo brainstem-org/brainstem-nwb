@@ -58,4 +58,14 @@ No target region is recorded for the probe, or for the procedure that implanted 
 
 ## The export file is "not a BrainSTEM project export"
 
-This release reads export format 2.x, the layout with `export_info` and `records`. Downloads made before format 2.0 are not supported, so download the export again.
+This release reads export formats 2.x and 3.x, the layout with `export_info` and `records`. Downloads made before format 2.0 are not supported, so download the export again.
+
+## "export format 3.0 is not supported; this release reads format 2.x"
+
+BrainSTEM now writes format 3.0, which brainstem-nwb reads from version 0.2.0. Upgrade: `pip install --upgrade brainstem-nwb`. Exports in format 2.x, downloaded earlier, are still read.
+
+## An extra field or a free-form field is not in the NWB file
+
+The free-form fields and the extra field values of the **session** are in `NWBFile.notes` (*Session custom fields*), and those of the **subject** in `Subject.description`. Those of other records (behaviors, data acquisitions, procedures, interfaces, specimens, equipment, stocks, the project) have no core NWB field: they are in the manifest, and each file's notes name them under *Kept in the conversion manifest only*. To have them in the file, export with `--extension brainstem`, which writes them as the `extra_fields` and `extra_field_values` tables (see [extensions](extensions.md)).
+
+`EXTRA_FIELD_DEFINITION_MISSING` means a value names an extra field whose definition is not in the export; the value is written with the definition's id. Export again; if it persists, report it to BrainSTEM.

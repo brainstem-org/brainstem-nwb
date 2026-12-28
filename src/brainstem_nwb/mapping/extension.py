@@ -13,8 +13,14 @@ Tables, columns and links are generated from the field inventory, not written by
   coordinates (``Family/Type@version``); the ``schemas`` table gives each one's stable URL and, when
   embedded (from the export, or fetched with ``--embed-schemas``), the schema itself.
 
+Extra fields (export format 3.0) are two tables: ``extra_fields`` holds the definitions and
+``extra_field_values`` one row per value, linked to its definition and to the row of the record it
+belongs to. Every record also links its definitions in its ``extra_fields`` column, and keeps its
+free-form fields as JSON in ``free_form_fields``.
+
 Administrative lab resources (licenses, data storages, inventories), the links to them, and the
-administrative fields of kept resources (a stock's cost, dates and storage) are left out of the file;
+administrative fields of kept resources (a stock's cost, dates, storage and free-form fields, and the
+values of extra fields about ordering or storage) are left out of the file;
 they are kept in the manifest. Record bookkeeping (creator, created/updated times) is
 left out as well. Records after the session start (later procedures, log entries) are left out, as in
 the core file.
@@ -29,6 +35,8 @@ from typing import Any
 from ..manifest.models import BrainstemExtensionPlan, ExtensionColumnPlan, ExtensionTablePlan
 from ..normalize.schemas import parse_schema_id, schema_refs
 from ..normalize.timeutil import parse_datetime
+from ..normalize.units import LEFT_OUT_ROLES
+from ..store.datamodel import EXTRA_FIELD, FIELD_VALUE_LABELS
 from ..store.graph import Record
 from ..store.inventory import DROPPED_FIELDS
 from .context import MapContext
@@ -51,6 +59,9 @@ TABLES: list[tuple[str, str, tuple[str, ...]]] = [
                 "types, behavioral paradigms and categories",
      ("resources.consumable", "resources.hardwaredevice", "taxonomies.setuptype", "taxonomies.behavioralcategory",
       "taxonomies.behavioralparadigm")),
+    # Before every table whose records hold values, so that their extra_fields columns are links.
+    ("extra_fields", "Extra fields: the definitions (key, label, type, unit, limits, options) of the values in "
+                     "extra_field_values", (EXTRA_FIELD,)),
     ("lab_resources", "Lab resources the records use: setups, equipment, behavioral assays, protocols, consumable "
                       "stocks; nwb_device names the NWB Device of equipment",
      ("personal_attributes.setup", "modules.equipment", "personal_attributes.behavioralassay",
@@ -82,6 +93,9 @@ TABLES: list[tuple[str, str, tuple[str, ...]]] = [
                                                       "modules.specimenlog")),
     ("log_entries", "Log entries up to the session (weights, observations, adjustments, ...)",
      ("modules.moduleslogentry", "modules.startendmoduleslogentry")),
+    # Last, so that every value links the row of its record.
+    ("extra_field_values", "Values of extra fields, one row per value: the record it belongs to, its definition "
+                           "(extra_fields) and the value in the column of its type", FIELD_VALUE_LABELS),
 ]
 TABLE_ORDER = {name: position for position, (name, _description, _labels) in enumerate(TABLES)}
 
@@ -91,12 +105,13 @@ ADMINISTRATIVE = frozenset({
     "stem.sessiondatastorage", "taxonomies.regulatoryauthority",
 })
 _BOOKKEEPING = frozenset({"created_at", "updated_at", "is_public"})
-# Records in the unit only to be kept in the manifest: later and not performed procedures.
-LEFT_OUT_ROLES = frozenset({"procedure_after_session", "procedure_not_performed", "specimen_procedure_not_performed"})
+# Records in the unit only to be kept in the manifest (later and not performed procedures, extra field values
+# left out) have only roles of ``normalize.units.LEFT_OUT_ROLES``.
 # Administrative fields of the lab resources that are kept (stocks keep batch and titer in type_json).
 ADMINISTRATIVE_FIELDS: dict[str, frozenset[str]] = {
     "modules.consumablestock": frozenset({"cost", "acquisition_date", "expiration_date", "storage_conditions",
-                                          "storage_location", "status", "intended_use", "notes"}),
+                                          "storage_location", "status", "intended_use", "notes",
+                                          "free_form_fields"}),
     "stem.specimenset": frozenset({"storage_conditions", "storage_location"}),
     "stem.specimen": frozenset({"storage_conditions", "storage_location"}),
 }
@@ -133,8 +148,9 @@ _EPOCHS = "/intervals/epochs"
                   "and to /intervals/epochs; details_schema and coordinates_schema name the BrainSTEM JSON schemas, "
                   "listed with their stable URLs (and embedded with --embed-schemas) in the schemas table",
         condition="--extension brainstem",
-        missing="administrative lab resources (licenses, data storages, inventories) and record bookkeeping are "
-                "left out; records after the session start are left out as in the core file",
+        missing="administrative lab resources (licenses, data storages, inventories), the values of extra fields "
+                "about ordering or storage, and record bookkeeping are left out; records after the session start "
+                "are left out as in the core file",
     ),
 )
 def map_extension(ctx: MapContext) -> BrainstemExtensionPlan:

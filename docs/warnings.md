@@ -17,6 +17,7 @@ Every warning in a manifest has one of these codes. Severity: `error` means the 
 | `EPOCH_TIMES_MISSING` | warning | An epoch has no start or end; it is not written to the epochs table. |
 | `EXPERIMENTER_NOT_AVAILABLE` | info | No experimenter: BrainSTEM sessions do not record who ran them and user names are not exported. Set nwbfile.experimenter in the configuration file. |
 | `EXPORT_MINOR_NEWER` | info | The export is a newer minor format version than this release knows; unknown labels and fields are kept in the manifest and otherwise ignored. |
+| `EXTRA_FIELD_DEFINITION_MISSING` | warning | A record holds a value for an extra field whose definition (stem.extrafield) is not in the export, so its key, label and unit are unknown; the value is written with the definition's id. |
 | `FILENAME_COLLISION` | warning | Two units would get the same file name; a short BrainSTEM id was appended. |
 | `ICEPHYS_NOT_MAPPED` | info | Intracellular recordings are described in data_collection; NWB intracellular electrodes are written only with raw data. |
 | `IDENTIFIER_SLASH_REPLACED` | warning | A subject or session name contains '/', which breaks NWB and DANDI paths; it was replaced by '-' in subject_id or session_id (the original name is in the manifest). |

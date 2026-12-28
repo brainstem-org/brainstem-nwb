@@ -1,9 +1,13 @@
 """
-Read a BrainSTEM project export (format 2.x) from a file, a stream or an already-parsed dict.
+Read a BrainSTEM project export (format 2.x or 3.x) from a file, a stream or an already-parsed dict.
 
 The export is the only source of BrainSTEM records. It is produced by the web download
 (Project -> Download -> JSON), by ``GET/POST /api/private/stem/project/{id}/export/``, or by
 ``BrainstemClient.export_project()``; see ``fetch_export`` for the API route.
+
+The records are kept as the file holds them. The one field format 3.0 renamed (``extra_content_json`` of
+projects, sessions, subjects and specimen sets, now ``free_form_fields``) is read under its new name by
+``RecordStore``, so the mapping is the same for both formats.
 """
 
 from __future__ import annotations
@@ -15,7 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Any, Literal
 
-from .._version import KNOWN_EXPORT_MINOR, SUPPORTED_EXPORT_MAJOR
+from .._version import KNOWN_EXPORT_FORMATS
 from ..errors import ExportFormatError
 
 _GZIP_MAGIC = b"\x1f\x8b"
@@ -92,7 +96,7 @@ def load_export(source: str | Path | IO[bytes] | dict[str, Any] | bytes) -> Proj
     Load a project export from a ``.json`` or ``.json.gz`` path, a binary stream, bytes, or a dict.
 
     Gzip is detected from the content, not the file name. Raises ``ExportFormatError`` for
-    unreadable content or a format major version other than the supported one.
+    unreadable content or a format major version this release does not read (``KNOWN_EXPORT_FORMATS``).
     """
     if isinstance(source, dict):
         payload = source
@@ -141,7 +145,7 @@ def _build(payload: Any, sha256: str, ref: SourceRef, raw: bytes | None) -> Proj
     if not isinstance(payload, dict) or "export_info" not in payload or "records" not in payload:
         raise ExportFormatError(
             "not a BrainSTEM project export: expected top-level 'export_info' and 'records' "
-            "(format 2.x; older 1.x downloads are not supported)"
+            f"(format {supported_formats()}; older 1.x downloads are not supported)"
         )
     info = payload["export_info"]
     records = payload["records"]
@@ -153,10 +157,9 @@ def _build(payload: Any, sha256: str, ref: SourceRef, raw: bytes | None) -> Proj
         major, minor = int(major_text), int(minor_text or 0)
     except ValueError as exc:
         raise ExportFormatError(f"export has no valid format_version (got {version!r})") from exc
-    if major != SUPPORTED_EXPORT_MAJOR:
+    if major not in KNOWN_EXPORT_FORMATS:
         raise ExportFormatError(
-            f"export format {version} is not supported; this release reads format "
-            f"{SUPPORTED_EXPORT_MAJOR}.x"
+            f"export format {version} is not supported; this release reads format {supported_formats()}"
         )
     cleaned: dict[str, list[dict[str, Any]]] = {}
     for label, items in records.items():
@@ -178,5 +181,16 @@ def _build(payload: Any, sha256: str, ref: SourceRef, raw: bytes | None) -> Proj
     )
 
 
+def supported_formats() -> str:
+    """The export formats this release reads, in words: ``2.x and 3.x``."""
+    return " and ".join(f"{major}.x" for major in sorted(KNOWN_EXPORT_FORMATS))
+
+
+def known_format(export: ProjectExport) -> str:
+    """The newest format of the export's major version this release knows: ``2.2`` or ``3.0``."""
+    return f"{export.format_major}.{KNOWN_EXPORT_FORMATS[export.format_major]}"
+
+
 def is_newer_minor(export: ProjectExport) -> bool:
-    return export.format_minor > KNOWN_EXPORT_MINOR
+    """True when the export is a newer minor version of its major than this release knows."""
+    return export.format_minor > KNOWN_EXPORT_FORMATS[export.format_major]

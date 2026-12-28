@@ -54,23 +54,31 @@ def rules(*declared: MappingRule) -> Callable[[F], F]:
 # Fields used to find and link records (which session a record belongs to, its subject, ...),
 # not data in their own right.
 STRUCTURAL: dict[str, set[str]] = {
-    "stem.project": set(),
-    "stem.session": {"projects", "subjects", "specimen_sets", "datastorage", "session_type", "status"},
-    "stem.subject": {"projects", "species", "strain"},
+    "stem.project": {"extra_fields"},
+    "stem.session": {"projects", "subjects", "specimen_sets", "datastorage", "session_type", "status",
+                     "extra_fields"},
+    "stem.subject": {"projects", "species", "strain", "extra_fields"},
     "stem.epoch": {"session", "order"},
-    "modules.dataacquisition": {"session", "interfaces", "equipment", "order"},
+    "modules.dataacquisition": {"session", "interfaces", "equipment", "order", "extra_fields"},
     "modules.manipulation": {"session", "interfaces", "equipment", "order"},
-    "modules.behavior": {"session", "subjects", "order"},
-    "modules.procedure": {"subject", "procedure_episode", "equipment", "interfaces", "licenses", "protocol", "status"},
-    "modules.experimentalinterface": {"subject", "specimen_set", "equipment", "source_material_usage"},
-    "modules.equipment": {"setup", "hardwaredevice", "consumable"},
+    "modules.behavior": {"session", "subjects", "order", "extra_fields"},
+    "modules.procedure": {"subject", "procedure_episode", "equipment", "interfaces", "licenses", "protocol", "status",
+                          "extra_fields"},
+    "modules.experimentalinterface": {"subject", "specimen_set", "equipment", "source_material_usage",
+                                      "extra_fields"},
+    "modules.equipment": {"setup", "hardwaredevice", "consumable", "extra_fields"},
     "modules.materialusage": {"procedure", "specimen_procedure", "experimental_interface", "consumable_stock",
                               "consumable", "order"},
-    "modules.consumablestock": {"consumable", "inventory"},
+    "modules.consumablestock": {"consumable", "inventory", "extra_fields"},
     "modules.procedureepisode": {"subject", "licenses", "protocol"},
-    "modules.specimenprocedure": {"specimen_set", "equipment", "protocol", "licenses", "status"},
-    "stem.specimenset": {"projects", "subject"},
-    "stem.specimen": {"specimen_set", "order"},
+    "modules.specimenprocedure": {"specimen_set", "equipment", "protocol", "licenses", "status", "extra_fields"},
+    "stem.specimenset": {"projects", "subject", "extra_fields"},
+    "stem.specimen": {"specimen_set", "order", "extra_fields"},
+    # Extra fields (export format 3.0). A definition says which kind of record it is for, what it belongs to and
+    # which value column its values use; a value names its record and its definition.
+    "stem.extrafield": {"projects", "inventories", "setups", "record_kind", "value_type"},
+    "stem.sessionfieldvalue": {"session", "definition"},
+    "stem.subjectfieldvalue": {"subject", "definition"},
     "modules.dataacquisitioninterface": {"dataacquisition", "interface", "order"},
     "modules.manipulationinterface": {"manipulation", "interface", "order"},
     "modules.procedureinterface": {"procedure", "interface"},
@@ -84,12 +92,18 @@ STRUCTURAL: dict[str, set[str]] = {
 
 _TIMESTAMPS = {"created_at": "record bookkeeping time", "updated_at": "record bookkeeping time"}
 
+# Free-form fields and extra field values of records without one NWB object of their own. Only the session's
+# (NWBFile.notes) and the subject's (Subject.description) have a core NWB destination.
+_FREE_FORM = "free-form fields: kept in the manifest and, with --extension brainstem, in the ndx-brainstem tables"
+_FIELD_VALUE = ("extra field values of records other than the session and the subject: kept in the manifest and, "
+                "with --extension brainstem, in the ndx-brainstem tables")
+
 # Record types and fields kept in the manifest only, with the reason. "*" covers a whole record type.
 MANIFEST_ONLY: dict[str, dict[str, str]] = {
     "stem.project": {
         "is_public": "access setting", "name_used_in_storage": "storage naming",
         "repository_links_json": "listed in the manifest's project section",
-        "extra_content_json": "listed in the manifest's project section",
+        "free_form_fields": "listed in the manifest's project section",
         "publications": "linked publication records: DOIs go to related_publications, the links are kept in the "
                         "manifest",
     },
@@ -100,14 +114,15 @@ MANIFEST_ONLY: dict[str, dict[str, str]] = {
         "supplier": "supplier record: kept in the manifest and the ndx-brainstem tables",
         "licenses": "regulatory approvals; in the manifest",
         "name_used_in_storage": "storage naming (or subject_id, see subject.label_field)",
-        "extra_content_json": "described in Subject.description",
         "tags": "subject tags have no NWB Subject field",
     },
     "stem.epoch": {},
-    "modules.dataacquisition": {"image": "uploaded image file reference", "type_schema_version": "schema version"},
+    "modules.dataacquisition": {"image": "uploaded image file reference", "type_schema_version": "schema version",
+                                "free_form_fields": _FREE_FORM},
     "modules.manipulation": {"type_schema_version": "schema version"},
-    "modules.behavior": {},
+    "modules.behavior": {"free_form_fields": _FREE_FORM},
     "modules.procedure": {
+        "free_form_fields": _FREE_FORM,
         "type_schema_version": "schema version of details", "coordinates_schema_version": "schema version",
         "anatomical_reference": "atlas record: named in location descriptions, kept in the manifest",
         "coordinate_transform": "transform record: kept in the manifest and the ndx-brainstem tables",
@@ -117,8 +132,10 @@ MANIFEST_ONLY: dict[str, dict[str, str]] = {
         "coordinates": "described in device descriptions", "coordinates_json": "described in device descriptions",
         "coordinates_schema_version": "schema version", "type_schema_version": "schema version",
         "persistence": "described in device descriptions", "target_specimens": "specimen links",
+        "free_form_fields": _FREE_FORM,
     },
     "modules.equipment": {
+        "free_form_fields": _FREE_FORM,
         "coordinates": "position of equipment in the setup", "coordinates_json": "position in the setup",
         "coordinates_schema_version": "schema version", "type_json": "equipment schemas define no fields",
         "type_schema_version": "schema version", "date_time": "equipment record date",
@@ -145,6 +162,7 @@ MANIFEST_ONLY: dict[str, dict[str, str]] = {
         "storage_conditions": "inventory management", "storage_location": "inventory management",
         "intended_use": "inventory management", "cost": "inventory management", "notes": "inventory notes",
         "type": "stock type", "type_json": "only batchId and titer are used for viruses",
+        "free_form_fields": "inventory management",
     },
     "taxonomies.species": {"appearance": "not an NWB field", "popular_name": "the binomial name is used",
                            "description": "catalog description"},
@@ -168,7 +186,7 @@ MANIFEST_ONLY: dict[str, dict[str, str]] = {
     "stem.specimenset": {
         "storage_conditions": "storage", "storage_location": "storage", "status": "inventory status",
         "type_schema_version": "schema version", "source_specimen_set": "derivation link",
-        "termination_datetime": "kept in the manifest", "extra_content_json": "kept in the manifest",
+        "termination_datetime": "kept in the manifest", "free_form_fields": _FREE_FORM,
         "target_regions": "region records: acronyms give NWB locations, the links are kept in the manifest",
         "baseline_conditions": "kept in the manifest",
         "tags": "kept in the manifest",
@@ -176,8 +194,10 @@ MANIFEST_ONLY: dict[str, dict[str, str]] = {
     "stem.specimen": {"storage_conditions": "storage", "storage_location": "storage", "status": "status",
                       "type_schema_version": "schema version", "source_specimen": "derivation link",
                       "termination_datetime": "kept in the manifest",
-                      "type_json": "kept in the manifest", "quality": "kept in the manifest"},
+                      "type_json": "kept in the manifest", "quality": "kept in the manifest",
+                      "free_form_fields": _FREE_FORM},
     "modules.specimenprocedure": {"type_schema_version": "schema version", "target_scope": "kept in the manifest",
+                                  "free_form_fields": _FREE_FORM,
                                   "target_specimens": "specimen links",
                                   "target_regions": "region records: acronyms give NWB locations, the links are kept "
                                                     "in the manifest"},
@@ -186,6 +206,21 @@ MANIFEST_ONLY: dict[str, dict[str, str]] = {
     "modules.manipulationinterface": {"metadata_json": "kept in the manifest",
                                       "metadata_schema_version": "schema version"},
     "modules.procedureinterface": {"notes": "kept in the manifest"},
+    # Extra fields (export format 3.0). The values of sessions and subjects are written to the notes and the
+    # subject description; key, label and unit of their definitions are read there.
+    "stem.extrafield": {
+        "description": "what the value means: kept in the manifest and the ndx-brainstem tables",
+        "minimum": "allowed range of the value", "maximum": "allowed range of the value",
+        "options": "the options of a choice", "category": "groups the extra fields in BrainSTEM's lists",
+        "record_types": "the record types the extra field applies to",
+        "is_standard": "whether it is a BrainSTEM standard field",
+    },
+    "stem.projectfieldvalue": {"*": "extra field values of the project: listed in the manifest's project section"},
+    **{label: {"*": _FIELD_VALUE} for label in (
+        "stem.specimensetfieldvalue", "stem.specimenfieldvalue", "modules.behaviorfieldvalue",
+        "modules.dataacquisitionfieldvalue", "modules.procedurefieldvalue", "modules.specimenprocedurefieldvalue",
+        "modules.experimentalinterfacefieldvalue", "modules.consumablestockfieldvalue",
+        "modules.equipmentfieldvalue")},
     # Catalog entries (export format 2.1)
     "dissemination.publication": {
         "title": "kept in the manifest; NWB related_publications holds the DOI",

@@ -23,6 +23,9 @@ Rules:
   acquisition or manipulation. A procedure without a date is included with an info warning.
 - Experimental interfaces linked from included acquisitions and manipulations are included and
   become NWB devices.
+- The extra field values (export format 3.0) of every record of the unit belong to it, with the
+  definitions they name. Values of a record that is left out of the file are left out with it, and so
+  are values of extra fields about ordering or storage (inventory management); both are kept in the manifest.
 """
 
 from __future__ import annotations
@@ -75,6 +78,16 @@ class ExportUnit:
 
 
 NOT_PERFORMED = frozenset({"planned", "cancelled"})
+
+# Roles of records that are in the unit only to be kept in the manifest: later and not performed procedures,
+# and the extra field values (and definitions) that stay out of the NWB file.
+LEFT_OUT_ROLES = frozenset({
+    "procedure_after_session", "procedure_not_performed", "specimen_procedure_not_performed",
+    "extra_field_value_left_out", "extra_field_left_out",
+})
+# Categories of extra fields of consumable stocks and equipment that are inventory management. Their values
+# stay out of the NWB file, like a stock's cost, dates and storage.
+ADMINISTRATIVE_EXTRA_FIELD_CATEGORIES = frozenset({"ordering", "storage"})
 
 
 def is_performed(record: Record) -> bool:
@@ -565,6 +578,36 @@ class _Planner:
                 add("behavioral_category", store.fk_record(paradigm, "category"))
         for license_record in members["license"].values():
             add("regulatory_authority", store.fk_record(license_record, "regulatory_authority"))
+
+        # Extra field values (export format 3.0) of the records above, and the definitions they name
+        roles_of: dict[tuple[str, str], tuple[Record, set[str]]] = {}
+        for role, records in members.items():
+            for record in records.values():
+                roles_of.setdefault(record.key, (record, set()))[1].add(role)
+        missing_definitions = 0
+        for _key, (record, roles) in sorted(roles_of.items()):
+            owner_left_out = roles <= LEFT_OUT_ROLES
+            for value, definition in store.field_values(record):
+                category = definition.get("category") if definition is not None else None
+                administrative = category in ADMINISTRATIVE_EXTRA_FIELD_CATEGORIES
+                kept = not owner_left_out and not administrative
+                # Values have integer keys, unique within the table of one kind of record only.
+                members["extra_field_value" if kept else "extra_field_value_left_out"][
+                    f"{value.label}:{value.pk.zfill(12)}"] = value
+                if administrative:
+                    attribute(value, "excluded", f"value of an extra field about {category} (inventory "
+                                                 "management); kept in the manifest")
+                if definition is None:
+                    missing_definitions += 1
+                else:
+                    add("extra_field" if kept else "extra_field_left_out", definition)
+        if missing_definitions:
+            unit.warnings.append(make_warning(
+                "EXTRA_FIELD_DEFINITION_MISSING",
+                f"{missing_definitions} extra field value(s) name a definition that is not in the export; they are "
+                "written without key, label and unit",
+                label=session.label, pk=session.pk,
+            ))
 
         unit.members = {
             role: [records[pk] for pk in sorted(records)] for role, records in members.items() if records

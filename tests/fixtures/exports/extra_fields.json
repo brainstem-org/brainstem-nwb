@@ -1,0 +1,1244 @@
+{
+ "export_info": {
+  "format_version": "3.0",
+  "exported_at": "2025-01-15T12:00:00.000000+00:00",
+  "project_id": "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54",
+  "project_ids": [
+   "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54"
+  ],
+  "scope": "project",
+  "session_id": null,
+  "restricted": {},
+  "lab_resources": "Behavioral assays, data storages, setups, equipment, licenses, protocols, inventories and consumable stocks are included when the exporting user can read them and the project's records reference them. Those the records reference but the user cannot read are listed in export_info.restricted by name.",
+  "record_count": 51,
+  "counts": {
+   "dissemination.journal": 0,
+   "dissemination.publication": 0,
+   "modules.behavior": 1,
+   "modules.behaviorfieldvalue": 1,
+   "modules.consumablestock": 1,
+   "modules.consumablestockfieldvalue": 2,
+   "modules.dataacquisition": 1,
+   "modules.dataacquisitionfieldvalue": 1,
+   "modules.dataacquisitioninterface": 0,
+   "modules.episodepersonnel": 0,
+   "modules.equipment": 1,
+   "modules.equipmentfieldvalue": 1,
+   "modules.experimentalinterface": 0,
+   "modules.experimentalinterfacefieldvalue": 0,
+   "modules.manipulation": 0,
+   "modules.manipulationinterface": 0,
+   "modules.materialusage": 1,
+   "modules.materialusagetarget": 0,
+   "modules.moduleslogentry": 0,
+   "modules.procedure": 2,
+   "modules.procedureepisode": 0,
+   "modules.procedurefieldvalue": 2,
+   "modules.procedureinterface": 0,
+   "modules.procedurelog": 0,
+   "modules.procedurestage": 0,
+   "modules.procedurestagetarget": 0,
+   "modules.specimenlog": 0,
+   "modules.specimenprocedure": 0,
+   "modules.specimenprocedurefieldvalue": 0,
+   "modules.specimenproceduretarget": 0,
+   "modules.startendmoduleslogentry": 0,
+   "modules.subjectlog": 0,
+   "personal_attributes.behavioralassay": 1,
+   "personal_attributes.datastorage": 0,
+   "personal_attributes.inventory": 1,
+   "personal_attributes.license": 0,
+   "personal_attributes.protocol": 0,
+   "personal_attributes.protocolallowedsubtype": 0,
+   "personal_attributes.setup": 1,
+   "resources.consumable": 1,
+   "resources.hardwaredevice": 0,
+   "resources.supplier": 1,
+   "stem.breeding": 0,
+   "stem.cohort": 0,
+   "stem.cohortsubject": 0,
+   "stem.collection": 0,
+   "stem.collectionsession": 0,
+   "stem.epoch": 1,
+   "stem.extrafield": 14,
+   "stem.project": 1,
+   "stem.projectfieldvalue": 1,
+   "stem.session": 1,
+   "stem.sessiondatastorage": 0,
+   "stem.sessionfieldvalue": 5,
+   "stem.specimen": 0,
+   "stem.specimenfieldvalue": 0,
+   "stem.specimenset": 0,
+   "stem.specimensetfieldvalue": 0,
+   "stem.subject": 1,
+   "stem.subjectfieldvalue": 2,
+   "taxonomies.anatomicalreference": 1,
+   "taxonomies.anatomicalregion": 2,
+   "taxonomies.behavioralcategory": 0,
+   "taxonomies.behavioralparadigm": 0,
+   "taxonomies.coordinatetransform": 0,
+   "taxonomies.regulatoryauthority": 0,
+   "taxonomies.setuptype": 0,
+   "taxonomies.species": 1,
+   "taxonomies.strain": 1,
+   "users.user": 1
+  }
+ },
+ "records": {
+  "dissemination.journal": [],
+  "dissemination.publication": [],
+  "modules.behavior": [
+   {
+    "model": "modules.behavior",
+    "pk": "17ee8f6e-a8bf-50cd-af50-f40682940707",
+    "fields": {
+     "behavioralassay": "f3bce4bd-aba5-533e-8918-de00848f6982",
+     "created_at": "2024-01-01T00:00:00Z",
+     "extra_fields": [
+      "a4fba745-37ab-52f2-a46d-f4d9e90234e1"
+     ],
+     "free_form_fields": {
+      "cueSet": "A"
+     },
+     "notes": null,
+     "order": 0,
+     "session": "4d7baf72-ab04-5c3b-a04c-f6c17dc3dc56",
+     "setup": "ef7fe02f-530e-5ed0-b243-7b35ca706ccd",
+     "subjects": [
+      "27c2762d-58f6-5ec3-a9b7-e1d60ae9422b"
+     ],
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "modules.behaviorfieldvalue": [
+   {
+    "model": "modules.behaviorfieldvalue",
+    "pk": 1,
+    "fields": {
+     "value_number": 87.5,
+     "value_integer": null,
+     "value_text": null,
+     "value_boolean": null,
+     "value_date": null,
+     "behavior": "17ee8f6e-a8bf-50cd-af50-f40682940707",
+     "definition": "a4fba745-37ab-52f2-a46d-f4d9e90234e1"
+    }
+   }
+  ],
+  "modules.consumablestock": [
+   {
+    "model": "modules.consumablestock",
+    "pk": "493817aa-f545-5873-b4e0-4fd6c1cfaa8a",
+    "fields": {
+     "acquisition_date": null,
+     "consumable": "02588b93-15ae-534c-a58d-6ee13bcb33e6",
+     "cost": null,
+     "created_at": "2024-01-01T00:00:00Z",
+     "expiration_date": null,
+     "extra_fields": [
+      "cd158e8b-7b01-5666-8511-b4432dfc9eab",
+      "d60c3d32-4cca-566e-9bfe-99c3afc96e1c"
+     ],
+     "free_form_fields": {
+      "shelf": "B3"
+     },
+     "intended_use": null,
+     "inventory": "63043599-8b92-5716-ac2b-955ba6cdac44",
+     "notes": null,
+     "status": "",
+     "storage_conditions": null,
+     "storage_location": null,
+     "type": "Virus",
+     "type_json": {
+      "batchId": "B-7"
+     },
+     "type_schema_version": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "modules.consumablestockfieldvalue": [
+   {
+    "model": "modules.consumablestockfieldvalue",
+    "pk": 1,
+    "fields": {
+     "value_number": null,
+     "value_integer": null,
+     "value_text": null,
+     "value_boolean": true,
+     "value_date": null,
+     "consumable_stock": "493817aa-f545-5873-b4e0-4fd6c1cfaa8a",
+     "definition": "cd158e8b-7b01-5666-8511-b4432dfc9eab"
+    }
+   },
+   {
+    "model": "modules.consumablestockfieldvalue",
+    "pk": 2,
+    "fields": {
+     "value_number": 120.5,
+     "value_integer": null,
+     "value_text": null,
+     "value_boolean": null,
+     "value_date": null,
+     "consumable_stock": "493817aa-f545-5873-b4e0-4fd6c1cfaa8a",
+     "definition": "d60c3d32-4cca-566e-9bfe-99c3afc96e1c"
+    }
+   }
+  ],
+  "modules.dataacquisition": [
+   {
+    "model": "modules.dataacquisition",
+    "pk": "332ee3fb-30fd-59ef-8611-aa87d41ba9d1",
+    "fields": {
+     "created_at": "2024-01-01T00:00:00Z",
+     "equipment": [
+      "4d42b194-2390-5265-8c1f-99ae29c15702"
+     ],
+     "extra_fields": [
+      "c0cc3b99-7a0c-543c-b6a7-41ec95eca8ae"
+     ],
+     "free_form_fields": null,
+     "image": "",
+     "interfaces": [],
+     "notes": null,
+     "order": 0,
+     "session": "4d7baf72-ab04-5c3b-a04c-f6c17dc3dc56",
+     "type": "VideoTracking",
+     "type_json": {
+      "fileName": "task.mp4",
+      "format": "mp4"
+     },
+     "type_schema_version": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "modules.dataacquisitionfieldvalue": [
+   {
+    "model": "modules.dataacquisitionfieldvalue",
+    "pk": 1,
+    "fields": {
+     "value_number": null,
+     "value_integer": null,
+     "value_text": "Curated",
+     "value_boolean": null,
+     "value_date": null,
+     "data_acquisition": "332ee3fb-30fd-59ef-8611-aa87d41ba9d1",
+     "definition": "c0cc3b99-7a0c-543c-b6a7-41ec95eca8ae"
+    }
+   }
+  ],
+  "modules.dataacquisitioninterface": [],
+  "modules.episodepersonnel": [],
+  "modules.equipment": [
+   {
+    "model": "modules.equipment",
+    "pk": "4d42b194-2390-5265-8c1f-99ae29c15702",
+    "fields": {
+     "consumable": null,
+     "coordinates": "",
+     "coordinates_json": null,
+     "coordinates_schema_version": "",
+     "created_at": "2024-01-01T00:00:00Z",
+     "date_time": null,
+     "extra_fields": [
+      "382a9ed5-8a3f-5962-b630-ea19e72d97a1"
+     ],
+     "free_form_fields": null,
+     "hardwaredevice": null,
+     "name": "Box camera",
+     "notes": null,
+     "setup": "ef7fe02f-530e-5ed0-b243-7b35ca706ccd",
+     "type": "Camera",
+     "type_json": null,
+     "type_schema_version": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "modules.equipmentfieldvalue": [
+   {
+    "model": "modules.equipmentfieldvalue",
+    "pk": 1,
+    "fields": {
+     "value_number": null,
+     "value_integer": null,
+     "value_text": null,
+     "value_boolean": null,
+     "value_date": "2024-02-15",
+     "equipment": "4d42b194-2390-5265-8c1f-99ae29c15702",
+     "definition": "382a9ed5-8a3f-5962-b630-ea19e72d97a1"
+    }
+   }
+  ],
+  "modules.experimentalinterface": [],
+  "modules.experimentalinterfacefieldvalue": [],
+  "modules.manipulation": [],
+  "modules.manipulationinterface": [],
+  "modules.materialusage": [
+   {
+    "model": "modules.materialusage",
+    "pk": "a75461b2-7648-5267-854a-a9e6f8336427",
+    "fields": {
+     "consumable": null,
+     "consumable_stock": "493817aa-f545-5873-b4e0-4fd6c1cfaa8a",
+     "copied_from": null,
+     "created_at": "2024-01-01T00:00:00Z",
+     "details_json": null,
+     "details_schema_version": "",
+     "experimental_interface": null,
+     "manual_name": "",
+     "notes": "",
+     "order": 0,
+     "procedure": "f6ffb4ac-f437-50c1-a231-2fc2844b4ecd",
+     "source_snapshot": null,
+     "specimen_procedure": null,
+     "stage": null,
+     "target_specimens": [],
+     "type": "Virus",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "modules.materialusagetarget": [],
+  "modules.moduleslogentry": [],
+  "modules.procedure": [
+   {
+    "model": "modules.procedure",
+    "pk": "f6ffb4ac-f437-50c1-a231-2fc2844b4ecd",
+    "fields": {
+     "anatomical_reference": null,
+     "coordinate_transform": null,
+     "coordinates": "",
+     "coordinates_json": null,
+     "coordinates_schema_version": "",
+     "created_at": "2024-01-01T00:00:00Z",
+     "date_time": "2024-04-10T10:00:00Z",
+     "equipment": [],
+     "extra_fields": [
+      "6ffc1931-7f33-53d4-ac3b-5e4ea48a6014"
+     ],
+     "free_form_fields": {
+      "operatingRoom": "OR-2"
+     },
+     "interfaces": [],
+     "licenses": [],
+     "notes": null,
+     "performed_by": null,
+     "procedure_episode": null,
+     "protocol": null,
+     "status": "performed",
+     "subject": "27c2762d-58f6-5ec3-a9b7-e1d60ae9422b",
+     "target_regions": [
+      "0c5b1f2e-0000-4000-8000-0000000000a1"
+     ],
+     "type": "VirusInjection",
+     "type_json": null,
+     "type_schema_version": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   },
+   {
+    "model": "modules.procedure",
+    "pk": "f79f072f-61b1-5ee3-9013-f8eb447dc941",
+    "fields": {
+     "anatomical_reference": null,
+     "coordinate_transform": null,
+     "coordinates": "",
+     "coordinates_json": null,
+     "coordinates_schema_version": "",
+     "created_at": "2024-01-01T00:00:00Z",
+     "date_time": "2024-06-01T09:00:00Z",
+     "equipment": [],
+     "extra_fields": [
+      "6ffc1931-7f33-53d4-ac3b-5e4ea48a6014"
+     ],
+     "free_form_fields": null,
+     "interfaces": [],
+     "licenses": [],
+     "notes": null,
+     "performed_by": null,
+     "procedure_episode": null,
+     "protocol": null,
+     "status": "performed",
+     "subject": "27c2762d-58f6-5ec3-a9b7-e1d60ae9422b",
+     "target_regions": [],
+     "type": "PerfusionFixation",
+     "type_json": null,
+     "type_schema_version": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "modules.procedureepisode": [],
+  "modules.procedurefieldvalue": [
+   {
+    "model": "modules.procedurefieldvalue",
+    "pk": 1,
+    "fields": {
+     "value_number": null,
+     "value_integer": null,
+     "value_text": null,
+     "value_boolean": false,
+     "value_date": null,
+     "procedure": "f6ffb4ac-f437-50c1-a231-2fc2844b4ecd",
+     "definition": "6ffc1931-7f33-53d4-ac3b-5e4ea48a6014"
+    }
+   },
+   {
+    "model": "modules.procedurefieldvalue",
+    "pk": 2,
+    "fields": {
+     "value_number": null,
+     "value_integer": null,
+     "value_text": null,
+     "value_boolean": true,
+     "value_date": null,
+     "procedure": "f79f072f-61b1-5ee3-9013-f8eb447dc941",
+     "definition": "6ffc1931-7f33-53d4-ac3b-5e4ea48a6014"
+    }
+   }
+  ],
+  "modules.procedureinterface": [],
+  "modules.procedurelog": [],
+  "modules.procedurestage": [],
+  "modules.procedurestagetarget": [],
+  "modules.specimenlog": [],
+  "modules.specimenprocedure": [],
+  "modules.specimenprocedurefieldvalue": [],
+  "modules.specimenproceduretarget": [],
+  "modules.startendmoduleslogentry": [],
+  "modules.subjectlog": [],
+  "personal_attributes.behavioralassay": [
+   {
+    "model": "personal_attributes.behavioralassay",
+    "pk": "f3bce4bd-aba5-533e-8918-de00848f6982",
+    "fields": {
+     "behavioral_paradigm": null,
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": null,
+     "is_public": false,
+     "licenses": [],
+     "name": "Two-choice task",
+     "setup_type": null,
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "personal_attributes.datastorage": [],
+  "personal_attributes.inventory": [
+   {
+    "model": "personal_attributes.inventory",
+    "pk": "63043599-8b92-5716-ac2b-955ba6cdac44",
+    "fields": {
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": null,
+     "is_public": false,
+     "location": null,
+     "name": "-80 freezer",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "personal_attributes.license": [],
+  "personal_attributes.protocol": [],
+  "personal_attributes.protocolallowedsubtype": [],
+  "personal_attributes.setup": [
+   {
+    "model": "personal_attributes.setup",
+    "pk": "ef7fe02f-530e-5ed0-b243-7b35ca706ccd",
+    "fields": {
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": null,
+     "image": "",
+     "is_public": false,
+     "location": "Room 103",
+     "name": "Operant box",
+     "setup_type": null,
+     "specifications": null,
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "resources.consumable": [
+   {
+    "model": "resources.consumable",
+    "pk": "02588b93-15ae-534c-a58d-6ee13bcb33e6",
+    "fields": {
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "",
+     "external_identifiers": null,
+     "name": "AAV9-hSyn-GCaMP6f",
+     "rrid": null,
+     "supplier": "435119bd-14c0-5981-ad2a-9ad6abf7c136",
+     "type": "Virus",
+     "type_json": null,
+     "type_schema_version": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "resources.hardwaredevice": [],
+  "resources.supplier": [
+   {
+    "model": "resources.supplier",
+    "pk": "435119bd-14c0-5981-ad2a-9ad6abf7c136",
+    "fields": {
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "",
+     "name": "Addgene",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "website": ""
+    }
+   }
+  ],
+  "stem.breeding": [],
+  "stem.cohort": [],
+  "stem.cohortsubject": [],
+  "stem.collection": [],
+  "stem.collectionsession": [],
+  "stem.epoch": [
+   {
+    "model": "stem.epoch",
+    "pk": "8e738e55-5dda-5423-b7a0-f9d7d66f3f35",
+    "fields": {
+     "behavior": "17ee8f6e-a8bf-50cd-af50-f40682940707",
+     "created_at": "2024-01-01T00:00:00Z",
+     "dataacquisitions": [
+      "332ee3fb-30fd-59ef-8611-aa87d41ba9d1"
+     ],
+     "end": "00:40:00",
+     "manipulations": [],
+     "name": "task",
+     "order": 0,
+     "session": "4d7baf72-ab04-5c3b-a04c-f6c17dc3dc56",
+     "start": "00:00:00",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "stem.extrafield": [
+   {
+    "model": "stem.extrafield",
+    "pk": "1af97c49-3599-5a59-9e5a-de1a3f4a61ad",
+    "fields": {
+     "category": "experiment",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "Synthetic extra field: weaning date.",
+     "inventories": [],
+     "is_standard": false,
+     "key": "weaningDate",
+     "label": "Weaning date",
+     "maximum": null,
+     "minimum": null,
+     "options": [],
+     "projects": [
+      "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54"
+     ],
+     "record_kind": "subject",
+     "record_types": [],
+     "setups": [],
+     "unit": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "date"
+    }
+   },
+   {
+    "model": "stem.extrafield",
+    "pk": "1bea588c-72dc-5e61-af55-7a3bb302ef0d",
+    "fields": {
+     "category": "experiment",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "Synthetic extra field: housing.",
+     "inventories": [],
+     "is_standard": false,
+     "key": "housing",
+     "label": "Housing",
+     "maximum": null,
+     "minimum": null,
+     "options": [
+      "Single",
+      "Group"
+     ],
+     "projects": [
+      "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54"
+     ],
+     "record_kind": "subject",
+     "record_types": [],
+     "setups": [],
+     "unit": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "choice"
+    }
+   },
+   {
+    "model": "stem.extrafield",
+    "pk": "382a9ed5-8a3f-5962-b630-ea19e72d97a1",
+    "fields": {
+     "category": "maintenance",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "",
+     "inventories": [],
+     "is_standard": false,
+     "key": "lastCalibration",
+     "label": "Last calibration",
+     "maximum": null,
+     "minimum": null,
+     "options": [],
+     "projects": [],
+     "record_kind": "equipment",
+     "record_types": [],
+     "setups": [],
+     "unit": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "date"
+    }
+   },
+   {
+    "model": "stem.extrafield",
+    "pk": "41e0d30a-1e04-57f9-9f98-faa2a17b8e97",
+    "fields": {
+     "category": "experiment",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "Synthetic extra field: not used.",
+     "inventories": [],
+     "is_standard": false,
+     "key": "notUsed",
+     "label": "Not used",
+     "maximum": null,
+     "minimum": null,
+     "options": [],
+     "projects": [
+      "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54"
+     ],
+     "record_kind": "session",
+     "record_types": [],
+     "setups": [],
+     "unit": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "text"
+    }
+   },
+   {
+    "model": "stem.extrafield",
+    "pk": "52ee28a8-64d8-505a-85c0-cca723a39740",
+    "fields": {
+     "category": "experiment",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "Synthetic extra field: grant number.",
+     "inventories": [],
+     "is_standard": false,
+     "key": "grantNumber",
+     "label": "Grant number",
+     "maximum": null,
+     "minimum": null,
+     "options": [],
+     "projects": [
+      "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54"
+     ],
+     "record_kind": "project",
+     "record_types": [],
+     "setups": [],
+     "unit": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "text"
+    }
+   },
+   {
+    "model": "stem.extrafield",
+    "pk": "65e3081f-40ad-5142-bb50-42d3fc26b748",
+    "fields": {
+     "category": "experiment",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "",
+     "inventories": [],
+     "is_standard": false,
+     "key": "nTrials",
+     "label": "Completed trials",
+     "maximum": null,
+     "minimum": null,
+     "options": [],
+     "projects": [],
+     "record_kind": "session",
+     "record_types": [],
+     "setups": [],
+     "unit": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "integer"
+    }
+   },
+   {
+    "model": "stem.extrafield",
+    "pk": "6ffc1931-7f33-53d4-ac3b-5e4ea48a6014",
+    "fields": {
+     "category": "experiment",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "Synthetic extra field: bleeding.",
+     "inventories": [],
+     "is_standard": false,
+     "key": "bleeding",
+     "label": "Bleeding",
+     "maximum": null,
+     "minimum": null,
+     "options": [],
+     "projects": [
+      "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54"
+     ],
+     "record_kind": "procedure",
+     "record_types": [],
+     "setups": [],
+     "unit": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "boolean"
+    }
+   },
+   {
+    "model": "stem.extrafield",
+    "pk": "7d7b9280-aa1c-5df8-98e1-5f45bd80e8a5",
+    "fields": {
+     "category": "experiment",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "Synthetic extra field: number of trials.",
+     "inventories": [],
+     "is_standard": false,
+     "key": "nTrials",
+     "label": "Number of trials",
+     "maximum": null,
+     "minimum": 0.0,
+     "options": [],
+     "projects": [
+      "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54"
+     ],
+     "record_kind": "session",
+     "record_types": [],
+     "setups": [],
+     "unit": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "integer"
+    }
+   },
+   {
+    "model": "stem.extrafield",
+    "pk": "a4fba745-37ab-52f2-a46d-f4d9e90234e1",
+    "fields": {
+     "category": "analysis_result",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "Synthetic extra field: performance.",
+     "inventories": [],
+     "is_standard": false,
+     "key": "performance",
+     "label": "Performance",
+     "maximum": 100.0,
+     "minimum": 0.0,
+     "options": [],
+     "projects": [
+      "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54"
+     ],
+     "record_kind": "behavior",
+     "record_types": [],
+     "setups": [],
+     "unit": "%",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "number"
+    }
+   },
+   {
+    "model": "stem.extrafield",
+    "pk": "c0cc3b99-7a0c-543c-b6a7-41ec95eca8ae",
+    "fields": {
+     "category": "processing_status",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "Synthetic extra field: tracking.",
+     "inventories": [],
+     "is_standard": false,
+     "key": "trackingStatus",
+     "label": "Tracking",
+     "maximum": null,
+     "minimum": null,
+     "options": [],
+     "projects": [
+      "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54"
+     ],
+     "record_kind": "data_acquisition",
+     "record_types": [
+      "VideoTracking"
+     ],
+     "setups": [],
+     "unit": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "text"
+    }
+   },
+   {
+    "model": "stem.extrafield",
+    "pk": "cd158e8b-7b01-5666-8511-b4432dfc9eab",
+    "fields": {
+     "category": "quality_control",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "",
+     "inventories": [],
+     "is_standard": false,
+     "key": "titerChecked",
+     "label": "Titer checked",
+     "maximum": null,
+     "minimum": null,
+     "options": [],
+     "projects": [],
+     "record_kind": "consumable_stock",
+     "record_types": [],
+     "setups": [],
+     "unit": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "boolean"
+    }
+   },
+   {
+    "model": "stem.extrafield",
+    "pk": "d60c3d32-4cca-566e-9bfe-99c3afc96e1c",
+    "fields": {
+     "category": "ordering",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "",
+     "inventories": [],
+     "is_standard": false,
+     "key": "unitPrice",
+     "label": "Unit price",
+     "maximum": null,
+     "minimum": null,
+     "options": [],
+     "projects": [],
+     "record_kind": "consumable_stock",
+     "record_types": [],
+     "setups": [],
+     "unit": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "number"
+    }
+   },
+   {
+    "model": "stem.extrafield",
+    "pk": "ddda5441-b72b-5d2d-a823-c7e96ed77b84",
+    "fields": {
+     "category": "experiment",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "Synthetic extra field: reward volume.",
+     "inventories": [],
+     "is_standard": false,
+     "key": "rewardVolume",
+     "label": "Reward volume",
+     "maximum": null,
+     "minimum": null,
+     "options": [],
+     "projects": [
+      "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54"
+     ],
+     "record_kind": "session",
+     "record_types": [],
+     "setups": [],
+     "unit": "µL",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "number"
+    }
+   },
+   {
+    "model": "stem.extrafield",
+    "pk": "ee22c948-32aa-5e6f-ad1b-b4455c9b8c9b",
+    "fields": {
+     "category": "processing_status",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "Synthetic extra field: sleep scored.",
+     "inventories": [],
+     "is_standard": false,
+     "key": "sleepScored",
+     "label": "Sleep scored",
+     "maximum": null,
+     "minimum": null,
+     "options": [],
+     "projects": [
+      "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54"
+     ],
+     "record_kind": "session",
+     "record_types": [],
+     "setups": [],
+     "unit": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7,
+     "value_type": "boolean"
+    }
+   }
+  ],
+  "stem.project": [
+   {
+    "model": "stem.project",
+    "pk": "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54",
+    "fields": {
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "<p>Synthetic project used to test <b>brainstem-nwb</b>.</p>",
+     "extra_fields": [
+      "52ee28a8-64d8-505a-85c0-cca723a39740"
+     ],
+     "free_form_fields": {
+      "funder": "Example Foundation"
+     },
+     "is_public": false,
+     "name": "Hippocampal dynamics (synthetic)",
+     "name_used_in_storage": "",
+     "publications": [],
+     "repository_links_json": null,
+     "tags": [
+      "hippocampus",
+      "synthetic"
+     ],
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "stem.projectfieldvalue": [
+   {
+    "model": "stem.projectfieldvalue",
+    "pk": 1,
+    "fields": {
+     "value_number": null,
+     "value_integer": null,
+     "value_text": "SYN-0001",
+     "value_boolean": null,
+     "value_date": null,
+     "project": "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54",
+     "definition": "52ee28a8-64d8-505a-85c0-cca723a39740"
+    }
+   }
+  ],
+  "stem.session": [
+   {
+    "model": "stem.session",
+    "pk": "4d7baf72-ab04-5c3b-a04c-f6c17dc3dc56",
+    "fields": {
+     "created_at": "2024-01-01T00:00:00Z",
+     "datastorage": [],
+     "date_time": "2024-05-10T09:00:00Z",
+     "description": "Task session with extra fields",
+     "extra_fields": [
+      "0c5b1f2e-0000-4000-8000-0000000000e9",
+      "65e3081f-40ad-5142-bb50-42d3fc26b748",
+      "7d7b9280-aa1c-5df8-98e1-5f45bd80e8a5",
+      "ddda5441-b72b-5d2d-a823-c7e96ed77b84",
+      "ee22c948-32aa-5e6f-ad1b-b4455c9b8c9b"
+     ],
+     "free_form_fields": {
+      "rig": "B",
+      "roomTemperature": 22.5
+     },
+     "name": "SM07_task",
+     "name_used_in_storage": null,
+     "projects": [
+      "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54"
+     ],
+     "repository_links_json": null,
+     "session_type": "subject",
+     "specimen_sets": [],
+     "status": "performed",
+     "subjects": [
+      "27c2762d-58f6-5ec3-a9b7-e1d60ae9422b"
+     ],
+     "tags": [],
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "stem.sessiondatastorage": [],
+  "stem.sessionfieldvalue": [
+   {
+    "model": "stem.sessionfieldvalue",
+    "pk": 1,
+    "fields": {
+     "value_number": null,
+     "value_integer": 120,
+     "value_text": null,
+     "value_boolean": null,
+     "value_date": null,
+     "session": "4d7baf72-ab04-5c3b-a04c-f6c17dc3dc56",
+     "definition": "7d7b9280-aa1c-5df8-98e1-5f45bd80e8a5"
+    }
+   },
+   {
+    "model": "stem.sessionfieldvalue",
+    "pk": 2,
+    "fields": {
+     "value_number": null,
+     "value_integer": 95,
+     "value_text": null,
+     "value_boolean": null,
+     "value_date": null,
+     "session": "4d7baf72-ab04-5c3b-a04c-f6c17dc3dc56",
+     "definition": "65e3081f-40ad-5142-bb50-42d3fc26b748"
+    }
+   },
+   {
+    "model": "stem.sessionfieldvalue",
+    "pk": 3,
+    "fields": {
+     "value_number": 4.0,
+     "value_integer": null,
+     "value_text": null,
+     "value_boolean": null,
+     "value_date": null,
+     "session": "4d7baf72-ab04-5c3b-a04c-f6c17dc3dc56",
+     "definition": "ddda5441-b72b-5d2d-a823-c7e96ed77b84"
+    }
+   },
+   {
+    "model": "stem.sessionfieldvalue",
+    "pk": 4,
+    "fields": {
+     "value_number": null,
+     "value_integer": null,
+     "value_text": null,
+     "value_boolean": false,
+     "value_date": null,
+     "session": "4d7baf72-ab04-5c3b-a04c-f6c17dc3dc56",
+     "definition": "ee22c948-32aa-5e6f-ad1b-b4455c9b8c9b"
+    }
+   },
+   {
+    "model": "stem.sessionfieldvalue",
+    "pk": 5,
+    "fields": {
+     "value_number": null,
+     "value_integer": null,
+     "value_text": "kept",
+     "value_boolean": null,
+     "value_date": null,
+     "session": "4d7baf72-ab04-5c3b-a04c-f6c17dc3dc56",
+     "definition": "0c5b1f2e-0000-4000-8000-0000000000e9"
+    }
+   }
+  ],
+  "stem.specimen": [],
+  "stem.specimenfieldvalue": [],
+  "stem.specimenset": [],
+  "stem.specimensetfieldvalue": [],
+  "stem.subject": [
+   {
+    "model": "stem.subject",
+    "pk": "27c2762d-58f6-5ec3-a9b7-e1d60ae9422b",
+    "fields": {
+     "birth_date": "2024-01-10",
+     "breeding": null,
+     "created_at": "2024-01-01T00:00:00Z",
+     "death_date": null,
+     "description": null,
+     "extra_fields": [
+      "1af97c49-3599-5a59-9e5a-de1a3f4a61ad",
+      "1bea588c-72dc-5e61-af55-7a3bb302ef0d"
+     ],
+     "free_form_fields": {
+      "cage": "C-12"
+     },
+     "genetic_line": "",
+     "genotype": "",
+     "licenses": [],
+     "name": "SynthMouse07",
+     "name_used_in_storage": null,
+     "projects": [
+      "ec4eb32f-b4b0-5f91-b3ad-e70e1d020f54"
+     ],
+     "sex": "F",
+     "species": "9d568915-1c63-53b6-a633-9fc5b47bc92a",
+     "status": "active",
+     "strain": "4efbbdae-4a44-5b9b-8ceb-44de1be25125",
+     "subject_identifier": "",
+     "supplier": null,
+     "tags": [],
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "stem.subjectfieldvalue": [
+   {
+    "model": "stem.subjectfieldvalue",
+    "pk": 1,
+    "fields": {
+     "value_number": null,
+     "value_integer": null,
+     "value_text": "Group",
+     "value_boolean": null,
+     "value_date": null,
+     "subject": "27c2762d-58f6-5ec3-a9b7-e1d60ae9422b",
+     "definition": "1bea588c-72dc-5e61-af55-7a3bb302ef0d"
+    }
+   },
+   {
+    "model": "stem.subjectfieldvalue",
+    "pk": 2,
+    "fields": {
+     "value_number": null,
+     "value_integer": null,
+     "value_text": null,
+     "value_boolean": null,
+     "value_date": "2024-01-23",
+     "subject": "27c2762d-58f6-5ec3-a9b7-e1d60ae9422b",
+     "definition": "1af97c49-3599-5a59-9e5a-de1a3f4a61ad"
+    }
+   }
+  ],
+  "taxonomies.anatomicalreference": [
+   {
+    "model": "taxonomies.anatomicalreference",
+    "pk": "bc0094c2-f14a-5527-be3f-d2b49eb31a43",
+    "fields": {
+     "asset_manifest_url": "",
+     "axes_orientation": null,
+     "citation": "",
+     "code": "allen_mouse_ccfv3_2017",
+     "coordinate_space_identifier": "Allen CCFv3 PIR",
+     "created_at": "2024-01-01T00:00:00Z",
+     "homepage": "",
+     "is_active": true,
+     "is_species_default": false,
+     "license_name": "",
+     "license_url": "",
+     "name": "Allen Mouse Common Coordinate Framework",
+     "native_unit": "um",
+     "organ": "",
+     "origin_description": "",
+     "region_atlas_code": "AIA",
+     "resolution_um": null,
+     "shape": null,
+     "source": "",
+     "species": "9d568915-1c63-53b6-a633-9fc5b47bc92a",
+     "stage_day": null,
+     "stage_kind": "",
+     "stage_label": "",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "version": "2017",
+     "visualization_status": ""
+    }
+   }
+  ],
+  "taxonomies.anatomicalregion": [
+   {
+    "model": "taxonomies.anatomicalregion",
+    "pk": "0c5b1f2e-0000-4000-8000-0000000000a1",
+    "fields": {
+     "acronym": "CA1",
+     "name": "Field CA1",
+     "reference": "bc0094c2-f14a-5527-be3f-d2b49eb31a43",
+     "description": "",
+     "region_id": 382,
+     "parent_acronym": "",
+     "graph_order": null,
+     "is_obsolete": false,
+     "replaced_by": null,
+     "created_at": "2024-01-01T00:00:00Z",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": null
+    }
+   },
+   {
+    "model": "taxonomies.anatomicalregion",
+    "pk": "0c5b1f2e-0000-4000-8000-0000000000a2",
+    "fields": {
+     "acronym": "MOp",
+     "name": "Primary motor area",
+     "reference": "bc0094c2-f14a-5527-be3f-d2b49eb31a43",
+     "description": "",
+     "region_id": 985,
+     "parent_acronym": "",
+     "graph_order": null,
+     "is_obsolete": false,
+     "replaced_by": null,
+     "created_at": "2024-01-01T00:00:00Z",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": null
+    }
+   }
+  ],
+  "taxonomies.behavioralcategory": [],
+  "taxonomies.behavioralparadigm": [],
+  "taxonomies.coordinatetransform": [],
+  "taxonomies.regulatoryauthority": [],
+  "taxonomies.setuptype": [],
+  "taxonomies.species": [
+   {
+    "model": "taxonomies.species",
+    "pk": "9d568915-1c63-53b6-a633-9fc5b47bc92a",
+    "fields": {
+     "appearance": "",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "",
+     "external_identifiers": [
+      {
+       "source": "NCBI",
+       "id": "10090",
+       "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=10090"
+      }
+     ],
+     "name": "Mus musculus",
+     "popular_name": "Mouse",
+     "rrid": "RRID:NCBITaxon_10090",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "taxonomies.strain": [
+   {
+    "model": "taxonomies.strain",
+    "pk": "4efbbdae-4a44-5b9b-8ceb-44de1be25125",
+    "fields": {
+     "appearance": "",
+     "breeding": "I",
+     "created_at": "2024-01-01T00:00:00Z",
+     "description": "",
+     "external_identifiers": null,
+     "name": "C57BL/6J",
+     "popular_name": "",
+     "rrid": "RRID:IMSR_JAX:000664",
+     "species": "9d568915-1c63-53b6-a633-9fc5b47bc92a",
+     "updated_at": "2024-01-01T00:00:00Z",
+     "user": 7
+    }
+   }
+  ],
+  "users.user": [
+   {
+    "model": "users.user",
+    "pk": 7,
+    "fields": {
+     "first_name": "Ada",
+     "last_name": "Example"
+    }
+   }
+  ]
+ }
+}

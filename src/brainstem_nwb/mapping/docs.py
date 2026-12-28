@@ -4,7 +4,13 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from .._version import KNOWN_EXPORT_MINOR, MAPPING_VERSION, SUPPORTED_DATA_MODELS, SUPPORTED_EXPORT_MAJOR
+from .._version import (
+    KNOWN_EXPORT_FORMATS,
+    KNOWN_EXPORT_MINOR,
+    MAPPING_VERSION,
+    SUPPORTED_DATA_MODELS,
+    SUPPORTED_EXPORT_MAJOR,
+)
 from ..manifest.warnings import CODES
 from ..store.inventory import DROPPED_FIELDS
 from .registry import MANIFEST_ONLY, RULES, STRUCTURAL, _load_mappers
@@ -25,7 +31,10 @@ def render_mapping_spec() -> str:
         "",
         f"Mapping version **{MAPPING_VERSION}**. BrainSTEM data model generation "
         f"{', '.join(f'`{m}`' for m in SUPPORTED_DATA_MODELS)} (read from the server at run time), project export "
-        f"format {SUPPORTED_EXPORT_MAJOR}.{KNOWN_EXPORT_MINOR}.",
+        f"format {SUPPORTED_EXPORT_MAJOR}.{KNOWN_EXPORT_MINOR}"
+        + "".join(f"; format {major}.x files (up to {major}.{minor}) are read as well"
+                  for major, minor in sorted(KNOWN_EXPORT_FORMATS.items()) if major != SUPPORTED_EXPORT_MAJOR)
+        + ".",
         "",
         "Each row is one rule. *Sources* are BrainSTEM fields as `app.model.field` (model field names, as in the "
         "project export). Values are written as stored; units are converted only where the table says so. "
